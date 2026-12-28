@@ -3,6 +3,7 @@ from uuid import uuid4
 
 import pytest
 from django.http import JsonResponse
+from tests.views.message.utils import sign_message
 
 from django_unicorn.errors import ComponentClassLoadError, ComponentModuleLoadError
 from django_unicorn.views import message
@@ -16,6 +17,10 @@ def assert_json_error(response, error):
 
 def post_json(client, data, url="/message/test-message"):
     return client.post(url, data, content_type="application/json")
+
+
+def post_signed_json(client, data, url):
+    return post_json(client, sign_message(data, url), url=url)
 
 
 def test_view_csrf(rf):
@@ -87,13 +92,12 @@ def test_message_no_epoch(client):
 def test_message_component_module_not_loaded(client):
     data = {
         "data": {},
-        "meta": "DVVk97cx",
         "id": str(uuid4()),
         "epoch": time.time(),
     }
 
     with pytest.raises(ComponentModuleLoadError) as e:
-        post_json(client, data, url="/message/test-message-module-not-loaded")
+        post_signed_json(client, data, url="/message/test-message-module-not-loaded")
 
     assert (
         e.exconly()
@@ -108,13 +112,12 @@ def test_message_component_module_not_loaded(client):
 def test_message_component_class_not_loaded(client):
     data = {
         "data": {},
-        "meta": "DVVk97cx",
         "id": str(uuid4()),
         "epoch": time.time(),
     }
 
     with pytest.raises(ComponentClassLoadError) as e:
-        post_json(
+        post_signed_json(
             client,
             data,
             url="/message/tests.views.fake_components.FakeComponentNotThere",
@@ -143,13 +146,12 @@ has no attribute 'FakeComponentNotThere'"
 def test_message_component_class_with_attribute_error(client):
     data = {
         "data": {},
-        "meta": "DVVk97cx",
         "id": str(uuid4()),
         "epoch": time.time(),
     }
 
     with pytest.raises(ComponentClassLoadError) as e:
-        post_json(
+        post_signed_json(
             client,
             data,
             url="/message/tests.views.fake_components.FakeComponentWithError",
@@ -167,13 +169,12 @@ def test_message_component_module_with_broken_import(client):
     "component module could not be loaded" message (issue #380)."""
     data = {
         "data": {},
-        "meta": "DVVk97cx",
         "id": str(uuid4()),
         "epoch": time.time(),
     }
 
     with pytest.raises(ComponentModuleLoadError) as e:
-        post_json(
+        post_signed_json(
             client,
             data,
             url="/message/tests.views.fake_components_with_broken_import.FakeComponentWithBrokenImport",
@@ -186,13 +187,12 @@ def test_message_component_module_with_broken_import(client):
 def test_message_component_with_dash(client):
     data = {
         "data": {},
-        "meta": "DVVk97cx",
         "id": str(uuid4()),
         "epoch": time.time(),
     }
 
     with pytest.raises(ComponentModuleLoadError) as e:
-        post_json(client, data, url="/message/test-with-dash")
+        post_signed_json(client, data, url="/message/test-with-dash")
 
     assert (
         e.exconly()
@@ -203,13 +203,12 @@ def test_message_component_with_dash(client):
 def test_message_component_with_dot(client):
     data = {
         "data": {},
-        "meta": "DVVk97cx",
         "id": str(uuid4()),
         "epoch": time.time(),
     }
 
     with pytest.raises(ComponentClassLoadError) as e:
-        post_json(client, data, url="/message/test.dot")
+        post_signed_json(client, data, url="/message/test.dot")
 
     expected = "django_unicorn.errors.ComponentClassLoadError: The component class 'test.dot' could not be loaded: \
 module 'test' has no attribute 'dot'"

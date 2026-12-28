@@ -3,10 +3,9 @@ from typing import Any
 
 import orjson
 import shortuuid
-from tests.views.message.utils import post_and_get_response
+from tests.views.message.utils import post_and_get_response, sign_message
 
 from django_unicorn.components import UnicornView, unicorn_view
-from django_unicorn.utils import generate_checksum
 
 
 def _post_to_component(
@@ -77,14 +76,13 @@ def test_message_call_method_redirect_with_message(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.fake_components.FakeComponentWithMessage",
-        message,
+        sign_message(message, "/message/tests.views.fake_components.FakeComponentWithMessage"),
         content_type="application/json",
     )
 

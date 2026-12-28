@@ -15,6 +15,7 @@ from django_unicorn.call_method_parser import (
 from django_unicorn.components import UnicornView
 from django_unicorn.decorators import timed
 from django_unicorn.errors import UnicornViewError
+from django_unicorn.property_access import MISSING, get_property_part, validate_property_name
 from django_unicorn.signals import component_method_called, component_method_calling
 from django_unicorn.typer import cast_value, get_type_hints
 from django_unicorn.utils import get_method_arguments
@@ -250,18 +251,15 @@ def _get_property_value(component: UnicornView, property_name: str) -> Any:
     if property_name is None:
         raise AssertionError("property_name name is required")
 
-    # Handles nested properties
-    property_name_parts = property_name.split(".")
-    component_or_field = component
+    validate_property_name(property_name)
 
-    for idx, property_name_part in enumerate(property_name_parts):
-        if hasattr(component_or_field, property_name_part):
-            if idx == len(property_name_parts) - 1:
-                return getattr(component_or_field, property_name_part)
-            else:
-                component_or_field = getattr(component_or_field, property_name_part)
-        elif isinstance(component_or_field, dict):
-            if idx == len(property_name_parts) - 1:
-                return component_or_field[property_name_part]
-            else:
-                component_or_field = component_or_field[property_name_part]
+    # Handles nested properties
+    value: Any = component
+
+    for property_name_part in property_name.split("."):
+        value = get_property_part(value, property_name_part, property_name)
+
+        if value is MISSING:
+            return None
+
+    return value

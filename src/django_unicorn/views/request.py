@@ -1,9 +1,10 @@
+import hmac
 import logging
 
 from django_unicorn.call_method_parser import parse_call_method_name
 from django_unicorn.errors import UnicornViewError
 from django_unicorn.serializer import JSONDecodeError, loads
-from django_unicorn.utils import generate_checksum
+from django_unicorn.utils import generate_component_checksum
 from django_unicorn.views.action import Action, CallMethod, Refresh, Reset, SyncInput, Toggle
 
 logger = logging.getLogger(__name__)
@@ -101,7 +102,7 @@ class ComponentRequest:
 
     def validate_checksum(self, meta: str | None = None):
         """
-        Validates that the checksum in the request matches the data.
+        Validates that the checksum in the request matches the data and the component.
 
         Returns:
             Raises `AssertionError` if the checksums don't match.
@@ -112,7 +113,7 @@ class ComponentRequest:
         if not meta:
             raise AssertionError("Missing meta")
 
-        generated_checksum = generate_checksum(self.data)
+        generated_checksum = generate_component_checksum(self.data, component_id=self.id, component_name=self.name)
 
-        if meta != generated_checksum:
+        if not hmac.compare_digest(str(meta).encode(), generated_checksum.encode()):
             raise AssertionError("Checksum does not match")

@@ -5,7 +5,7 @@ from django_unicorn.components.unicorn_template_response import get_root_element
 from django_unicorn.errors import RenderNotModifiedError
 from django_unicorn.serializer import loads
 from django_unicorn.signals import component_parent_rendered
-from django_unicorn.utils import generate_checksum, html_element_to_string
+from django_unicorn.utils import generate_checksum, generate_component_checksum, html_element_to_string
 from django_unicorn.views.request import ComponentRequest
 
 
@@ -63,7 +63,11 @@ class ComponentResponse:
                 key: self.component_request.data[key] for key in sorted(self.component_request.data)
             }
 
-        data_checksum = generate_checksum(self.component_request.data)
+        data_checksum = generate_component_checksum(
+            self.component_request.data,
+            component_id=self.component.component_id,
+            component_name=self.component.component_name,
+        )
         result = {
             "id": self.component_request.id,
             "data": self.component_request.data,
@@ -134,7 +138,11 @@ class ComponentResponse:
             if parent_component.force_render is True:
                 # TODO: Should parent_component.hydrate() be called?
                 parent_frontend_context_variables = loads(parent_component.get_frontend_context_variables())
-                parent_checksum = generate_checksum(str(parent_frontend_context_variables))
+                parent_checksum = generate_component_checksum(
+                    parent_frontend_context_variables,
+                    component_id=parent_component.component_id,
+                    component_name=parent_component.component_name,
+                )
 
                 parent = {
                     "id": parent_component.component_id,

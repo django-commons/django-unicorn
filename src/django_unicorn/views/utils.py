@@ -6,6 +6,7 @@ from django.db.models import Model
 
 from django_unicorn.components import UnicornField, UnicornView
 from django_unicorn.decorators import timed
+from django_unicorn.property_access import is_data_attribute
 from django_unicorn.typer import (
     cast_value,
     create_queryset,
@@ -33,6 +34,10 @@ def set_property_from_data(
     """
     Sets properties on the component based on passed-in data.
     """
+
+    # `syncInput` can change the data after the checksum is validated, so nested names can't be trusted
+    if isinstance(component_or_field, Model | UnicornField) and not is_data_attribute(component_or_field, name):
+        return
 
     try:
         if not hasattr(component_or_field, name):

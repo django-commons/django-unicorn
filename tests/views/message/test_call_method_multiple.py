@@ -5,9 +5,9 @@ from multiprocessing.dummy import Pool as ThreadPool
 import orjson
 import pytest
 import shortuuid
+from tests.views.message.utils import sign_message
 
 from django_unicorn.components import UnicornView
-from django_unicorn.utils import generate_checksum
 
 
 class FakeSlowComponent(UnicornView):
@@ -55,7 +55,7 @@ def _message_runner(args):
 
     response = client.post(
         "/message/tests.views.message.test_call_method_multiple.FakeSlowComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_call_method_multiple.FakeSlowComponent"),
         content_type="application/json",
     )
     return response
@@ -75,14 +75,13 @@ def test_message_single(client, settings):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_call_method_multiple.FakeSlowComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_call_method_multiple.FakeSlowComponent"),
         content_type="application/json",
     )
 
@@ -104,7 +103,6 @@ def test_message_two(client, settings):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.1, message)]
@@ -136,7 +134,6 @@ def test_message_multiple(client, settings):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.1, message), (client, 0.2, message)]
@@ -168,7 +165,6 @@ def test_message_multiple_return_is_correct(client, settings):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.1, message), (client, 0.2, message)]
@@ -206,7 +202,6 @@ def test_message_multiple_with_updated_data(client, settings):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.1, message), (client, 0.2, message)]
@@ -215,7 +210,6 @@ def test_message_multiple_with_updated_data(client, settings):
     # sure how to reconcile this with resulting data from queued messages
     message_with_new_data = deepcopy(message)
     message_with_new_data["data"] = {"counter": 7}
-    message_with_new_data["meta"] = generate_checksum(str(message_with_new_data["data"]))
     messages.append((client, 0.4, message_with_new_data))
 
     with ThreadPool(len(messages)) as pool:
@@ -245,7 +239,6 @@ def test_message_second_request_not_queued_because_after_first(client, settings)
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.4, message)]
@@ -277,7 +270,6 @@ def test_message_second_request_not_queued_because_serial_timeout(client, settin
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.2, message)]
@@ -309,7 +301,6 @@ def test_message_second_request_not_queued_because_serial_disabled(client, setti
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.2, message)]
@@ -342,7 +333,6 @@ def test_message_second_request_not_queued_because_dummy_cache(client, settings)
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": component_id,
     }
     messages = [(client, 0, message), (client, 0.2, message)]

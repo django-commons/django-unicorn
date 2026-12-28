@@ -49,4 +49,4 @@ def test_render_redirect_template_tag():
 
     # Should be a script tag with generic redirect
     assert "<script>" in html
-    assert "window.location.href = '/somewhere-else'" in html
+    assert 'window.location.href = "/somewhere-else"' in html

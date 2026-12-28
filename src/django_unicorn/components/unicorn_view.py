@@ -1,5 +1,6 @@
 import importlib
 import inspect
+import json
 import logging
 import pickle
 import sys
@@ -35,7 +36,7 @@ from django_unicorn.signals import (
     component_mounted,
 )
 from django_unicorn.typer import cast_attribute_value, get_type_hints
-from django_unicorn.utils import create_template, is_non_string_sequence
+from django_unicorn.utils import create_template, is_non_string_sequence, sanitize_html
 
 try:
     from cachetools.lru import LRUCache  # type: ignore
@@ -469,7 +470,10 @@ class Component(TemplateView):
 
         if hasattr(self, "_mount_result") and self._mount_result:
             if isinstance(self._mount_result, HttpResponseRedirect):
-                return f"<script>window.location.href = '{self._mount_result.url}';</script>"
+                # Encode as a JSON string so the URL can't end the JavaScript string, and escape
+                # HTML characters so that it can't end the script element
+                url = sanitize_html(json.dumps(self._mount_result.url))
+                return f"<script>window.location.href = {url};</script>"
 
         response = self.render_to_response(
             context=self.get_context_data(),
@@ -530,6 +534,19 @@ class Component(TemplateView):
         except UnicornCacheError as e:
             logger.warning(e)
 
+    def _get_javascript_exclude(self) -> Sequence[str]:
+        """
+        Get the property names which are hidden from the client. Clients also can't change them.
+        """
+
+        javascript_exclude = getattr(getattr(self, "Meta", None), "javascript_exclude", ())
+
+        # Ignoring an invalid value would expose the fields that were supposed to be hidden
+        if not is_non_string_sequence(javascript_exclude):
+            raise AssertionError("Meta.javascript_exclude should be a list, tuple, or set")
+
+        return cast(Sequence[str], javascript_exclude)
+
     @timed
     def get_frontend_context_variables(self) -> str:
         """
@@ -543,20 +560,18 @@ class Component(TemplateView):
         exclude_field_attributes: list[str] = []
 
         # Remove any field in `javascript_exclude` from `frontend_context_variables`
-        if hasattr(self, "Meta") and hasattr(self.Meta, "javascript_exclude"):
-            if isinstance(self.Meta.javascript_exclude, Sequence):
-                for field_name in self.Meta.javascript_exclude:
-                    if "." in cast(str, field_name):
-                        # Because the dictionary value could be an object, we can't just remove the attribute, so
-                        # store field attributes for later to remove them from the serialized dictionary
-                        exclude_field_attributes.append(cast(str, field_name))
-                    else:
-                        if field_name not in frontend_context_variables:
-                            raise serializer.InvalidFieldNameError(
-                                field_name=cast(str, field_name), data=cast(dict, frontend_context_variables)
-                            )
+        for field_name in self._get_javascript_exclude():
+            if "." in field_name:
+                # Because the dictionary value could be an object, we can't just remove the attribute, so
+                # store field attributes for later to remove them from the serialized dictionary
+                exclude_field_attributes.append(field_name)
+            else:
+                if field_name not in frontend_context_variables:
+                    raise serializer.InvalidFieldNameError(
+                        field_name=field_name, data=cast(dict, frontend_context_variables)
+                    )
 
-                        del frontend_context_variables[field_name]
+                del frontend_context_variables[field_name]
 
         # Auto-exclude Django Form instances (they can't be serialized to JSON).
         # This lets forms be passed as template kwargs for rendering without causing errors.
@@ -904,7 +919,18 @@ class Component(TemplateView):
             "called",
             "login_not_required",
             "form_class",
+            # Shared by every instance of the component
+            "Meta",
+            "response_class",
         )
+
+        # Anything inherited from the base component is internal, even if it is missing from `protected_names`.
+        # Compare the attributes so that a component can still define its own, e.g. a `create` method.
+        if hasattr(Component, name) and inspect.getattr_static(type(self), name, None) is inspect.getattr_static(
+            Component, name, None
+        ):
+            return False
+
         excludes = []
 
         if hasattr(self, "Meta") and hasattr(self.Meta, "login_not_required"):
@@ -951,6 +977,7 @@ class Component(TemplateView):
         use_cache=True,
         component_args: list | None = None,
         kwargs: dict[str, Any] | None = None,
+        check_access: Callable[[type["Component"]], None] | None = None,
     ) -> "Component":
         """
         Find and instantiate a component class based on `component_name`.
@@ -964,6 +991,8 @@ class Component(TemplateView):
             param parent: The parent component of the current component.
             param component_args: Arguments for the component passed in from the template. Defaults to `[]`.
             param kwargs: Keyword arguments for the component passed in from the template. Defaults to `{}`.
+            param check_access: Called with the component class before any of the component's lifecycle methods.
+                Should raise an exception to prevent the component from being used. Optional.
 
         Returns:
             Instantiated `UnicornView` component.
@@ -989,7 +1018,17 @@ class Component(TemplateView):
             module = importlib.import_module(module_name)
             component_class = getattr(module, class_name)
 
+            # Never call anything else that happens to be importable
+            if not isinstance(component_class, type) or not issubclass(component_class, Component):
+                raise ComponentClassLoadError(
+                    f"'{module_name}.{class_name}' is not a component", locations=[(module_name, class_name)]
+                )
+
             return component_class
+
+        def _check_access(component_class: type[Component]) -> None:
+            if check_access is not None:
+                check_access(component_class)
 
         component_cache_key = f"unicorn:component:{component_id}"
         cached_component = restore_from_cache(component_cache_key, request=request)
@@ -1000,11 +1039,13 @@ class Component(TemplateView):
             cached_component = constructed_views_cache.get(component_id)
 
             if cached_component:
+                _check_access(type(cached_component))
                 cached_component.setup(request)
                 cached_component._validate_called = False
                 cached_component.calls = []
 
         if use_cache and cached_component:
+            _check_access(type(cached_component))
             logger.debug(f"Retrieve {component_id} from constructed views cache")
 
             cached_component.component_args = component_args
@@ -1023,7 +1064,7 @@ class Component(TemplateView):
             # TODO: How should args be handled?
             # Set kwargs onto the cached component
             for key, value in kwargs.items():
-                if hasattr(cached_component, key):
+                if not key.startswith("_") and hasattr(cached_component, key):
                     setattr(cached_component, key, value)
 
             cached_component._cache_component(parent=parent, component_args=component_args, **kwargs)
@@ -1036,6 +1077,7 @@ class Component(TemplateView):
 
         if component_id in views_cache:
             (component_class, parent, component_args, kwargs) = views_cache[component_id]
+            _check_access(component_class)
 
             component = construct_component(
                 component_class=component_class,
@@ -1056,6 +1098,8 @@ class Component(TemplateView):
         component_class_from_setting = components_setting.get(component_name)
 
         if component_class_from_setting:
+            _check_access(component_class_from_setting)
+
             component_from_setting = construct_component(
                 component_class=component_class_from_setting,
                 component_id=component_id,
@@ -1084,6 +1128,7 @@ class Component(TemplateView):
         for module_name, class_name in locations:
             try:
                 component_class = _get_component_class(module_name, class_name)
+                _check_access(component_class)
 
                 component = construct_component(
                     component_class=component_class,

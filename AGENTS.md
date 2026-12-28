@@ -51,7 +51,7 @@ Located in `src/django_unicorn/components/`.
     - `updating(name, value)` / `updated(name, value)`: Called around property changes.
 - **Meta Options**:
     - `exclude`: Attributes to keep on the server only.
-    - `javascript_exclude`: Attributes available in template but not serialized to JS.
+    - `javascript_exclude`: Attributes available in template but not serialized to JS or changeable from the browser.
     - `safe`: Attributes valid to render HTML (XSS prevention).
 
 ### Frontend: `unicorn.js`

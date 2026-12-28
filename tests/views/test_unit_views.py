@@ -5,7 +5,7 @@ import pytest
 
 from django_unicorn.components import Component
 from django_unicorn.errors import RenderNotModifiedError
-from django_unicorn.utils import generate_checksum
+from django_unicorn.utils import generate_checksum, generate_component_checksum
 from django_unicorn.views.action import CallMethod, Refresh, SyncInput, Toggle
 from django_unicorn.views.request import ComponentRequest
 from django_unicorn.views.response import ComponentResponse
@@ -45,7 +45,7 @@ def test_component_request_parsing():
         "meta": "fail",
     }
 
-    body["meta"] = generate_checksum(str(body["data"]))
+    body["meta"] = generate_component_checksum(body["data"], component_id=body["id"], component_name=body["name"])
 
     request.body = json.dumps(body).encode("utf-8")
 
@@ -71,7 +71,7 @@ def test_component_request_action_parsing():
         ],
     }
 
-    body["meta"] = generate_checksum(str(body["data"]))
+    body["meta"] = generate_component_checksum(body["data"], component_id=body["id"], component_name=body["name"])
     request.body = json.dumps(body).encode("utf-8")
 
     req = ComponentRequest(request, "test-component")

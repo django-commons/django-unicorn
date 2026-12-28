@@ -2,14 +2,13 @@ import time
 
 import orjson
 import shortuuid
-
-from django_unicorn.utils import generate_checksum
+from tests.views.message.utils import sign_message
 
 
 def _post_message_and_get_body(client, message, url="/message/tests.views.fake_components.FakeComponent"):
     response = client.post(
         url,
-        message,
+        sign_message(message, url),
         content_type="application/json",
     )
 
@@ -24,7 +23,6 @@ def test_setter(client):
             {"type": "callMethod", "payload": {"name": "check=True"}},
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
@@ -42,7 +40,6 @@ def test_setter_updated(client):
             {"type": "callMethod", "payload": {"name": "count=2"}},
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
@@ -69,7 +66,6 @@ def test_setter_resolved(client):
     message = {
         "actionQueue": action_queue,
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
@@ -93,7 +89,6 @@ def test_nested_setter(client):
             {"type": "callMethod", "payload": {"name": "nested.check=True"}},
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
@@ -114,7 +109,6 @@ def test_equal_sign(client):
             },
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }

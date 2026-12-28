@@ -61,6 +61,21 @@ def generate_checksum(data: bytes | str | dict | None) -> str:
     return checksum
 
 
+def generate_component_checksum(data: dict | None, *, component_id: str | None, component_name: str | None) -> str:
+    """
+    Generates a checksum for the data of a specific component.
+
+    The id and name are included so that the checksum can't be reused for a component that was never rendered.
+    """
+
+    if not isinstance(data, dict):
+        raise TypeError(f"Invalid type: {type(data)}")
+
+    # `repr` of a tuple with strings is unambiguous, and the prefix makes sure that it can't match
+    # a checksum which was generated for anything else
+    return generate_checksum(f"unicorn:component:{(str(component_name), str(component_id))!r}:{data}")
+
+
 def dicts_equal(dictionary_one: dict, dictionary_two: dict) -> bool:
     """
     Return True if all keys and values are the same between two dictionaries.

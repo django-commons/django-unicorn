@@ -7,7 +7,7 @@ from django_unicorn.components import UnicornView
 from django_unicorn.components.unicorn_template_response import get_root_element
 from django_unicorn.errors import ComponentNotValidError
 from django_unicorn.templatetags.unicorn import unicorn
-from django_unicorn.utils import generate_checksum
+from django_unicorn.utils import generate_component_checksum
 from example.coffee.models import Flavor
 
 
@@ -447,7 +447,11 @@ def test_unicorn_render_hash(settings):
     # Calculate what the data checksum should be
     frontend_context_variables = unicorn_node.view.get_frontend_context_variables()
     frontend_context_variables_dict = orjson.loads(frontend_context_variables)
-    expected_data_checksum = generate_checksum(frontend_context_variables_dict)
+    expected_data_checksum = generate_component_checksum(
+        frontend_context_variables_dict,
+        component_id=unicorn_node.view.component_id,
+        component_name=unicorn_node.view.component_name,
+    )
 
     assert actual_checksum == expected_data_checksum
 
@@ -471,7 +475,11 @@ def test_unicorn_render_hash_append(settings):
     # Calculate what the data checksum should be
     frontend_context_variables = unicorn_node.view.get_frontend_context_variables()
     frontend_context_variables_dict = orjson.loads(frontend_context_variables)
-    expected_data_checksum = generate_checksum(frontend_context_variables_dict)
+    expected_data_checksum = generate_component_checksum(
+        frontend_context_variables_dict,
+        component_id=unicorn_node.view.component_id,
+        component_name=unicorn_node.view.component_name,
+    )
 
     assert actual_checksum == expected_data_checksum
 

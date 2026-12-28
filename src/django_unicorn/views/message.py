@@ -1,11 +1,13 @@
 import copy
 import logging
+from functools import lru_cache
 
 import orjson
 from django.conf import settings
 from django.core.cache import caches
 from django.forms import ValidationError
 from django.http import HttpRequest
+from django.utils.module_loading import import_string
 
 from django_unicorn.cacher import cache_full_tree
 from django_unicorn.components import UnicornView
@@ -26,9 +28,34 @@ from django_unicorn.views.request import ComponentRequest
 from django_unicorn.views.response import ComponentResponse
 from django_unicorn.views.utils import set_property_from_data
 
+try:
+    from django.contrib.auth.middleware import LoginRequiredMiddleware
+except ImportError:
+    # Django < 5.1
+    LoginRequiredMiddleware = None  # type: ignore
+
 logger = logging.getLogger(__name__)
 
 MIN_VALIDATION_ERROR_ARGS = 2
+
+
+@lru_cache(maxsize=8)
+def _has_login_required_middleware(middleware: tuple[str, ...]) -> bool:
+    """
+    Whether `LoginRequiredMiddleware`, or a subclass of it, is enabled.
+    """
+
+    if LoginRequiredMiddleware is None:
+        return False
+
+    for path in middleware:
+        # Middleware can also be a function
+        middleware_class = import_string(path)
+
+        if isinstance(middleware_class, type) and issubclass(middleware_class, LoginRequiredMiddleware):
+            return True
+
+    return False
 
 
 class UnicornMessageHandler:
@@ -119,24 +146,30 @@ class UnicornMessageHandler:
 
         return first_json_result
 
+    def _check_authentication(self, component_class: type[UnicornView]) -> None:
+        """
+        Enforce authentication for components that have not opted into public access, but only when
+        `LoginRequiredMiddleware` is actually enabled in MIDDLEWARE.
+        """
+
+        if not _has_login_required_middleware(tuple(getattr(settings, "MIDDLEWARE", []))):
+            return
+
+        user = getattr(self.request, "user", None)
+
+        if user is not None and not getattr(user, "is_authenticated", True):
+            meta = getattr(component_class, "Meta", None)
+
+            if not getattr(meta, "login_not_required", False):
+                raise UnicornAuthenticationError("Authentication required")
+
     def _process_request(self, component_request: ComponentRequest) -> dict:
         component = UnicornView.create(
             component_id=component_request.id,
             component_name=component_request.name,
             request=self.request,
+            check_access=self._check_authentication,
         )
-
-        # Enforce authentication for components that have not opted into public access,
-        # but only when `LoginRequiredMiddleware` is actually enabled in MIDDLEWARE.
-        # If the middleware is not configured this check is irrelevant and is skipped
-        # entirely to avoid any performance or compatibility overhead.
-        login_required_middleware = "django.contrib.auth.middleware.LoginRequiredMiddleware"
-        if login_required_middleware in getattr(settings, "MIDDLEWARE", []):
-            user = getattr(self.request, "user", None)
-            if user is not None and not getattr(user, "is_authenticated", True):
-                meta = getattr(component, "Meta", None)
-                if not (meta is not None and getattr(meta, "login_not_required", False)):
-                    raise UnicornAuthenticationError("Authentication required")
 
         # Make sure that there is always a request on the component if needed
         if component.request is None:

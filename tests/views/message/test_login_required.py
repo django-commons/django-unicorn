@@ -13,15 +13,20 @@ import django
 import pytest
 import shortuuid
 from django.contrib.auth.models import AnonymousUser
+from django.core.cache import cache
 from django.test import RequestFactory
-from tests.views.message.utils import post_and_get_response
+from tests.views.message.utils import post_and_get_response, sign_message
 
 from django_unicorn.components import UnicornView
 from django_unicorn.errors import UnicornAuthenticationError
-from django_unicorn.utils import generate_checksum
 from django_unicorn.views import message
 from django_unicorn.views.message import UnicornMessageHandler
 from django_unicorn.views.request import ComponentRequest
+
+try:
+    from django.contrib.auth.middleware import LoginRequiredMiddleware
+except ImportError:
+    LoginRequiredMiddleware = None
 
 LOGIN_REQUIRED_MIDDLEWARE = "django.contrib.auth.middleware.LoginRequiredMiddleware"
 
@@ -68,14 +73,13 @@ def _build_handler(component_name: str, user) -> tuple:
     payload = {
         "actionQueue": [],
         "data": data,
-        "meta": generate_checksum(data),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
         "hash": None,
     }
     request = rf.post(
         f"/message/{component_name}",
-        data=payload,
+        data=sign_message(payload, f"/message/{component_name}"),
         content_type="application/json",
     )
     request.user = user
@@ -178,3 +182,48 @@ def test_message_view_has_login_not_required_attribute():
     if django.VERSION >= (5, 1):
         # Django's login_not_required decorator sets login_required=False
         assert getattr(message, "login_required", True) is False
+
+
+# ── No component code should run before the authentication check ───────────────
+
+lifecycle_calls = []
+
+
+class CustomLoginRequiredMiddleware(LoginRequiredMiddleware or object):
+    """Projects can subclass the middleware, e.g. to change the redirect."""
+
+
+class FakeLifecycleComponent(UnicornView):
+    template_name = "templates/test_component.html"
+
+    def mount(self):
+        lifecycle_calls.append("mount")
+
+    def hydrate(self):
+        lifecycle_calls.append("hydrate")
+
+    def complete(self):
+        lifecycle_calls.append("complete")
+
+
+@pytest.mark.skipif(LoginRequiredMiddleware is None, reason="Requires Django 5.1+")
+@pytest.mark.parametrize(
+    "middleware",
+    [LOGIN_REQUIRED_MIDDLEWARE, "tests.views.message.test_login_required.CustomLoginRequiredMiddleware"],
+)
+@pytest.mark.parametrize("cached", [False, True])
+def test_blocked_component_runs_no_code(settings, middleware, cached):
+    settings.MIDDLEWARE = [*settings.MIDDLEWARE, middleware]
+    name = "tests.views.message.test_login_required.FakeLifecycleComponent"
+    handler, component_request = _build_handler(name, AnonymousUser())
+
+    if cached:
+        UnicornView.create(component_id=component_request.id, component_name=name)
+
+    lifecycle_calls.clear()
+
+    with pytest.raises(UnicornAuthenticationError):
+        handler._process_request(component_request)
+
+    assert lifecycle_calls == []
+    assert (cache.get(f"unicorn:component:{component_request.id}") is not None) is cached

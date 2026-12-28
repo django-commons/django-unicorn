@@ -2,7 +2,20 @@ import time
 
 import shortuuid
 
-from django_unicorn.utils import generate_checksum
+from django_unicorn.utils import generate_component_checksum
+
+
+def sign_message(message, url):
+    """
+    Add the checksum for the component in the url, like it would be after the component is rendered.
+    """
+
+    checksum = generate_component_checksum(
+        message["data"], component_id=message["id"], component_name=url.split("/message/")[-1]
+    )
+    _, *hash_and_epoch = message.get("meta", "").split(":")
+
+    return {**message, "meta": ":".join([checksum, *hash_and_epoch])}
 
 
 def post_and_get_response(
@@ -22,8 +35,7 @@ def post_and_get_response(
     if not component_id:
         component_id = shortuuid.uuid()[:8]
 
-    data_checksum = generate_checksum(data)
-    meta = f"{data_checksum}:{hash or ''}:{time.time()}"
+    meta = f":{hash or ''}:{time.time()}"
 
     message = {
         "actionQueue": action_queue,
@@ -35,7 +47,7 @@ def post_and_get_response(
 
     response = client.post(
         url,
-        message,
+        sign_message(message, url),
         content_type="application/json",
     )
 

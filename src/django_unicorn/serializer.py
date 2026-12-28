@@ -343,11 +343,15 @@ def _exclude_field_attributes(dict_data: dict[Any, Any], exclude_field_attribute
             nested_attribute_split_count = 2
 
             if len(field_splits) > nested_attribute_split_count:
+                if field_splits[0] not in dict_data:
+                    raise InvalidFieldNameError(field_name=field_splits[0], data=dict_data)
+
                 next_attribute_index = field.index(".") + 1
                 remaining_field_attributes = field[next_attribute_index:]
                 remaining_dict_data = dict_data[field_splits[0]]
 
-                return _exclude_field_attributes(remaining_dict_data, (remaining_field_attributes,))
+                if remaining_dict_data is not None:
+                    _exclude_field_attributes(remaining_dict_data, (remaining_field_attributes,))
             elif len(field_splits) == nested_attribute_split_count:
                 (field_name, field_attr) = field_splits
 

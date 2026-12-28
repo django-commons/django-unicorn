@@ -1,10 +1,10 @@
 import time
 
 import shortuuid
+from tests.views.message.utils import sign_message
 
 from django_unicorn.components import UnicornView
 from django_unicorn.components.unicorn_template_response import get_root_element
-from django_unicorn.utils import generate_checksum
 
 
 class FakeTargetComponent(UnicornView):
@@ -27,14 +27,13 @@ def test_message_generated_checksum_matches_dom_checksum(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_target.FakeTargetComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_target.FakeTargetComponent"),
         content_type="application/json",
     )
 
@@ -66,14 +65,13 @@ def test_message_target_invalid(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_target.FakeTargetComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_target.FakeTargetComponent"),
         content_type="application/json",
     )
 
@@ -95,14 +93,13 @@ def test_message_target_id(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_target.FakeTargetComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_target.FakeTargetComponent"),
         content_type="application/json",
     )
 
@@ -126,14 +123,13 @@ def test_message_target_only_id(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_target.FakeTargetComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_target.FakeTargetComponent"),
         content_type="application/json",
     )
 
@@ -157,14 +153,13 @@ def test_message_target_only_key(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_target.FakeTargetComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_target.FakeTargetComponent"),
         content_type="application/json",
     )
 
@@ -188,14 +183,13 @@ def test_message_target_key(client):
             }
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
 
     response = client.post(
         "/message/tests.views.message.test_target.FakeTargetComponent",
-        message,
+        sign_message(message, "/message/tests.views.message.test_target.FakeTargetComponent"),
         content_type="application/json",
     )
 

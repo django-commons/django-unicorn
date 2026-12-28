@@ -2,14 +2,13 @@ import time
 
 import orjson
 import shortuuid
-
-from django_unicorn.utils import generate_checksum
+from tests.views.message.utils import sign_message
 
 
 def _post_message_and_get_body(client, message):
     response = client.post(
         "/message/tests.views.fake_components.FakeComponent",
-        message,
+        sign_message(message, "/message/tests.views.fake_components.FakeComponent"),
         content_type="application/json",
     )
 
@@ -24,7 +23,6 @@ def test_message_toggle(client):
             {"type": "callMethod", "payload": {"name": "$toggle('check')"}},
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }
@@ -42,7 +40,6 @@ def test_message_nested_toggle(client):
             {"type": "callMethod", "payload": {"name": "$toggle('nested.check')"}},
         ],
         "data": data,
-        "meta": generate_checksum(str(data)),
         "id": shortuuid.uuid()[:8],
         "epoch": time.time(),
     }

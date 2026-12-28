@@ -92,6 +92,8 @@ Without the `float` type hint on `rating`, Python will complain that `rating` is
 
 Custom classes need to define how they are serialized. If you have access to the object to serialize, you can define a `to_json` method on the object to return a dictionary that can be used to serialize. Inheriting from `unicorn.components.UnicornField` is a quick way to serialize a custom class, but it uses `self.__dict__` under the hood, so it is not doing anything particularly smart.
 
+Nested names, e.g. `unicorn:model="author.name"`, only work for objects that define `to_json` (which includes `UnicornField`), models, dataclasses, Pydantic models, dictionaries, lists, tuples, and QuerySets. Names that go through any other Python object, or through a Django form, are refused.
+
 Another option is to set the `form_class` on the component and utilize [Django's built-in forms and widgets](validation.md) to handle how the class should be deserialized.
 
 ```python
@@ -441,7 +443,7 @@ class HelloStateView(UnicornView):
 
 ### javascript_exclude
 
-To allow an attribute to be included in the context to be used by a Django template, but not exposed to JavaScript, add it to the `Meta` class's `javascript_exclude` tuple.
+To allow an attribute to be included in the context to be used by a Django template, but not exposed to JavaScript, add it to the `Meta` class's `javascript_exclude` tuple. Excluded attributes also cannot be changed from the browser.
 
 ```{note}
 Django `Form` and `ModelForm` instances are **automatically** excluded from the
@@ -515,6 +517,9 @@ By default, every component requires the user to be authenticated when Django's
 [`LoginRequiredMiddleware`](https://docs.djangoproject.com/en/stable/ref/middleware/#django.contrib.auth.middleware.LoginRequiredMiddleware)
 is active (Django 5.1+). Set `login_not_required = True` inside the `Meta` class to allow
 unauthenticated users to interact with the component on public pages.
+
+Subclasses of `LoginRequiredMiddleware` are treated the same way. When a component receives a request
+from the browser, the check happens before `mount()` and `hydrate()` are called.
 
 ```python
 # newsletter_signup.py
