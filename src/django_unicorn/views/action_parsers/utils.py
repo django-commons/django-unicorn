@@ -92,7 +92,7 @@ def set_property_value(
                     component_or_field._set_property(
                         property_name_part,
                         property_value,
-                        call_updating_method=False,  # the updating method has already been called above
+                        call_updating_method=True,
                         call_updated_method=True,
                         call_resolved_method=call_resolved_method,
                     )

@@ -27,6 +27,9 @@ Upgrading changes a few behaviours that an application may rely on:
 - Lists, dictionaries and objects defined on the component class are copied for each instance. Changing them on `self` no longer changes the class.
 ```
 
+**Fixes**
+- Call `updating_{property_name}` with the new value when a property is changed from the browser. It was called with the existing value for every request instead, so it could not be used to reject a value.
+
 **Removed**
 - Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.
 

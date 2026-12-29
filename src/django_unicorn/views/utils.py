@@ -103,9 +103,8 @@ def set_property_from_data(
 
         if hasattr(component_or_field, "_set_property"):
             # Can assume that `component_or_field` is a component
-            cast(UnicornView, component_or_field)._set_property(
-                name, value, call_updating_method=True, call_updated_method=False
-            )
+            # Do not call any hooks because this only restores the value that the component already had
+            cast(UnicornView, component_or_field)._set_property(name, value)
         else:
             setattr(component_or_field, name, value)
 

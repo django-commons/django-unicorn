@@ -132,5 +132,5 @@ def test_hooks_are_called_for_changes(client, name):
     body = _post_hooks(client, {"type": "syncInput", "payload": {"name": name, "value": "changed"}})
     log = body["data"]["log"]
 
-    for prefix in ("updated", "resolved"):
+    for prefix in ("updating", "updated", "resolved"):
         assert f"{prefix}_{name.replace('.', '_')} changed" in log
