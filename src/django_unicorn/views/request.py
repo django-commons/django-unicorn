@@ -24,6 +24,7 @@ class ComponentRequest:
         "id",
         "key",
         "name",
+        "packed_kwargs",
         "request",
     )
 
@@ -113,7 +114,10 @@ class ComponentRequest:
         if not meta:
             raise AssertionError("Missing meta")
 
-        generated_checksum = generate_component_checksum(self.data, component_id=self.id, component_name=self.name)
+        checksum, _, self.packed_kwargs = str(meta).partition(".")
+        generated_checksum = generate_component_checksum(
+            self.data, component_id=self.id, component_name=self.name, packed_kwargs=self.packed_kwargs
+        )
 
-        if not hmac.compare_digest(str(meta).encode(), generated_checksum.encode()):
+        if not hmac.compare_digest(checksum.encode(), generated_checksum.encode()):
             raise AssertionError("Checksum does not match")

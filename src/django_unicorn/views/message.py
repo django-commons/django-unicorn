@@ -21,6 +21,7 @@ from django_unicorn.signals import (
     component_pre_parsed,
     component_rendered,
 )
+from django_unicorn.signed_kwargs import unpack_kwargs
 from django_unicorn.utils import html_element_to_string
 from django_unicorn.views.action import Action, CallMethod, Refresh, Reset, SyncInput, Toggle
 from django_unicorn.views.action_parsers import call_method, sync_input
@@ -169,6 +170,7 @@ class UnicornMessageHandler:
             component_name=component_request.name,
             request=self.request,
             check_access=self._check_authentication,
+            restore_kwargs=lambda: unpack_kwargs(component_request.packed_kwargs, component_request.name),
         )
 
         # Make sure that there is always a request on the component if needed

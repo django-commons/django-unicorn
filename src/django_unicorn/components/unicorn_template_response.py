@@ -17,7 +17,7 @@ from django_unicorn.errors import (
 )
 from django_unicorn.settings import get_minify_html_enabled
 from django_unicorn.signals import component_rendered
-from django_unicorn.utils import generate_checksum, generate_component_checksum, html_element_to_string
+from django_unicorn.utils import generate_checksum, generate_component_meta, html_element_to_string
 
 logger = logging.getLogger(__name__)
 
@@ -216,11 +216,7 @@ class UnicornTemplateResponse(TemplateResponse):
         # Prepare Data
         frontend_context_variables = self.component.get_frontend_context_variables()
         frontend_context_variables_dict = orjson.loads(frontend_context_variables)
-        data_checksum = generate_component_checksum(
-            frontend_context_variables_dict,
-            component_id=self.component.component_id,
-            component_name=self.component.component_name,
-        )
+        data_checksum = generate_component_meta(self.component, frontend_context_variables_dict)
 
         # Modify Attributes
         root_element.set("unicorn:id", self.component.component_id)

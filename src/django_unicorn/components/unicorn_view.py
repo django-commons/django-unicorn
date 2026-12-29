@@ -35,6 +35,7 @@ from django_unicorn.signals import (
     component_hydrated,
     component_mounted,
 )
+from django_unicorn.signed_kwargs import pack_kwargs
 from django_unicorn.typer import cast_attribute_value, get_type_hints
 from django_unicorn.utils import create_template, is_non_string_sequence, sanitize_html
 
@@ -246,6 +247,8 @@ class Component(TemplateView):
 
         self._set_default_template_name()
         self._set_caches()
+
+        self._packed_kwargs = pack_kwargs(self, self.component_kwargs, self.component_args)
 
     @timed
     def _set_default_template_name(self) -> None:
@@ -978,6 +981,7 @@ class Component(TemplateView):
         component_args: list | None = None,
         kwargs: dict[str, Any] | None = None,
         check_access: Callable[[type["Component"]], None] | None = None,
+        restore_kwargs: Callable[[], dict[str, Any]] | None = None,
     ) -> "Component":
         """
         Find and instantiate a component class based on `component_name`.
@@ -993,6 +997,7 @@ class Component(TemplateView):
             param kwargs: Keyword arguments for the component passed in from the template. Defaults to `{}`.
             param check_access: Called with the component class before any of the component's lifecycle methods.
                 Should raise an exception to prevent the component from being used. Optional.
+            param restore_kwargs: Called to get `kwargs` when the component is not cached. Optional.
 
         Returns:
             Instantiated `UnicornView` component.
@@ -1099,6 +1104,9 @@ class Component(TemplateView):
         if component_class_from_setting:
             _check_access(component_class_from_setting)
 
+            if restore_kwargs is not None:
+                kwargs = restore_kwargs()
+
             component_from_setting = construct_component(
                 component_class=component_class_from_setting,
                 component_id=component_id,
@@ -1128,6 +1136,9 @@ class Component(TemplateView):
             try:
                 component_class = _get_component_class(module_name, class_name)
                 _check_access(component_class)
+
+                if restore_kwargs is not None:
+                    kwargs = restore_kwargs()
 
                 component = construct_component(
                     component_class=component_class,

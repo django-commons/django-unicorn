@@ -61,7 +61,9 @@ def generate_checksum(data: bytes | str | dict | None) -> str:
     return checksum
 
 
-def generate_component_checksum(data: dict | None, *, component_id: str | None, component_name: str | None) -> str:
+def generate_component_checksum(
+    data: dict | None, *, component_id: str | None, component_name: str | None, packed_kwargs: str = ""
+) -> str:
     """
     Generates a checksum for the data of a specific component.
 
@@ -71,9 +73,32 @@ def generate_component_checksum(data: dict | None, *, component_id: str | None, 
     if not isinstance(data, dict):
         raise TypeError(f"Invalid type: {type(data)}")
 
+    identity = (str(component_name), str(component_id))
+
+    if packed_kwargs:
+        identity = (*identity, packed_kwargs)
+
     # `repr` of a tuple with strings is unambiguous, and the prefix makes sure that it can't match
     # a checksum which was generated for anything else
-    return generate_checksum(f"unicorn:component:{(str(component_name), str(component_id))!r}:{data}")
+    return generate_checksum(f"unicorn:component:{identity!r}:{data}")
+
+
+def generate_component_meta(component, data: dict | None) -> str:
+    """
+    Generates the checksum of a component, followed by its template arguments if there are any.
+    """
+
+    # The parent can't be restored without the cache, so there is no benefit for a child component yet
+    # Components that were cached by an older version do not have the attribute.
+    packed_kwargs = "" if component.parent else getattr(component, "_packed_kwargs", "")
+    checksum = generate_component_checksum(
+        data,
+        component_id=component.component_id,
+        component_name=component.component_name,
+        packed_kwargs=packed_kwargs,
+    )
+
+    return f"{checksum}.{packed_kwargs}" if packed_kwargs else checksum
 
 
 def dicts_equal(dictionary_one: dict, dictionary_two: dict) -> bool:
