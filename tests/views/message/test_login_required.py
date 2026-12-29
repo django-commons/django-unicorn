@@ -12,7 +12,7 @@ import time
 import django
 import pytest
 import shortuuid
-from django.contrib.auth.models import AnonymousUser
+from django.contrib.auth.models import AnonymousUser, User
 from django.core.cache import cache
 from django.test import RequestFactory
 from tests.views.message.utils import post_and_get_response, sign_message
@@ -20,6 +20,7 @@ from tests.views.message.utils import post_and_get_response, sign_message
 from django_unicorn.components import UnicornView
 from django_unicorn.errors import UnicornAuthenticationError
 from django_unicorn.views import message
+from django_unicorn.views.action import CallMethod
 from django_unicorn.views.message import UnicornMessageHandler
 from django_unicorn.views.request import ComponentRequest
 
@@ -235,3 +236,38 @@ def test_blocked_component_runs_no_code(settings, middleware, cached):
 
     assert lifecycle_calls == []
     assert (cache.get(f"unicorn:component:{component_request.id}") is not None) is cached
+
+
+class ProtectedParentView(FakeProtectedComponent):
+    pass
+
+
+@pytest.mark.skipif(LoginRequiredMiddleware is None, reason="Requires Django 5.1+")
+@pytest.mark.parametrize("is_authenticated", [False, True])
+def test_public_child_can_not_call_protected_parent(settings, is_authenticated):
+    """Anonymous users can't use a public child to call a method on its protected parent."""
+
+    settings.MIDDLEWARE = [*settings.MIDDLEWARE, LOGIN_REQUIRED_MIDDLEWARE]
+    user = User(username="test") if is_authenticated else AnonymousUser()
+
+    handler, component_request = _build_handler(f"{__name__}.FakePublicComponent", user)
+    parent = UnicornView.create(
+        component_id=shortuuid.uuid()[:8], component_name=f"{__name__}.ProtectedParentView", request=handler.request
+    )
+    UnicornView.create(
+        component_id=component_request.id,
+        component_name=component_request.name,
+        parent=parent,
+        request=handler.request,
+    )
+    component_request.action_queue = [
+        CallMethod({"type": "callMethod", "payload": {"name": "$parent.increment()"}}),
+    ]
+
+    if is_authenticated:
+        assert handler.handle(component_request)["parent"]["data"]["count"] == 1
+    else:
+        with pytest.raises(UnicornAuthenticationError):
+            handler.handle(component_request)
+
+        assert UnicornView.create(component_id=parent.component_id, component_name=parent.component_name).count == 0  # type: ignore

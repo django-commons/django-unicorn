@@ -20,6 +20,7 @@ from django_unicorn.signals import component_method_called, component_method_cal
 from django_unicorn.typer import cast_value, get_type_hints
 from django_unicorn.utils import get_method_arguments
 from django_unicorn.views.action_parsers.utils import set_property_value
+from django_unicorn.views.authentication import check_authentication
 from django_unicorn.views.objects import Return
 from django_unicorn.views.request import ComponentRequest
 
@@ -50,6 +51,9 @@ def handle(component_request: ComponentRequest, component: UnicornView, payload:
             parent_component = component.parent
 
             if parent_component:
+                # Only the child was checked before this, and it might be public when the parent is not
+                check_authentication(component_request.request, type(parent_component))
+
                 parent_component.force_render = True
 
             call_method_name = call_method_name[8:]
