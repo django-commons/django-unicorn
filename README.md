@@ -73,8 +73,8 @@
 | tests/management/commands/\_\_init\_\_.py                            |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/startunicorn/\_\_init\_\_.py               |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/startunicorn/test\_handle.py               |      130 |        0 |        0 |        0 |    100% |           |
-| tests/security/test\_comprehensive\_security.py                      |      127 |        9 |       14 |        1 |     93% |95-97, 130-133, 152-\>146, 154-156, 242-244 |
-| tests/security/test\_pickle\_vulnerability.py                        |       37 |       29 |        0 |        0 |     22% |20-43, 47-58, 64-79, 83-93 |
+| tests/security/test\_comprehensive\_security.py                      |      107 |        0 |       12 |        0 |    100% |           |
+| tests/security/test\_pickle\_vulnerability.py                        |       33 |       26 |        0 |        0 |     21% |19-42, 46-57, 63-74, 78-88 |
 | tests/serializer/test\_dumps.py                                      |      340 |        0 |        0 |        0 |    100% |           |
 | tests/serializer/test\_exclude\_field\_attributes.py                 |       24 |        0 |        0 |        0 |    100% |           |
 | tests/serializer/test\_model\_value.py                               |       32 |        0 |        0 |        0 |    100% |           |
@@ -129,7 +129,7 @@
 | tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **7942** |  **603** | **1238** |  **145** | **91%** |           |
+| **TOTAL**                                                            | **7918** |  **591** | **1236** |  **144** | **91%** |           |
 
 
 ## Setup coverage badge
