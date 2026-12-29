@@ -5,7 +5,6 @@ from django_unicorn.settings import (
     get_minify_html_enabled,
     get_morpher_settings,
     get_script_location,
-    get_serial_enabled,
 )
 
 
@@ -24,24 +23,6 @@ def test_settings_legacy(settings):
     expected = "unicorn_cache"
     actual = get_cache_alias()
     assert expected == actual
-
-
-def test_get_serial_enabled(settings):
-    settings.UNICORN = {**settings.UNICORN, "SERIAL": {**settings.UNICORN.get("SERIAL", {}), "ENABLED": False}}
-    assert get_serial_enabled() is False
-
-    settings.UNICORN = {**settings.UNICORN, "SERIAL": {**settings.UNICORN.get("SERIAL", {}), "ENABLED": True}}
-    assert get_serial_enabled() is True
-
-    settings.UNICORN = {**settings.UNICORN, "SERIAL": {**settings.UNICORN.get("SERIAL", {}), "ENABLED": True}}
-    settings.CACHES = {
-        **settings.CACHES,
-        "unicorn_cache": {
-            "BACKEND": "django.core.cache.backends.dummy.DummyCache",
-        },
-    }
-    settings.UNICORN = {**settings.UNICORN, "CACHE_ALIAS": "unicorn_cache"}
-    assert get_serial_enabled() is False
 
 
 def test_settings_minify_html_false(settings):

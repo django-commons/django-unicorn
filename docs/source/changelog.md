@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Removed**
+- Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.
+
 ## 0.68.0
 
 This is a security release. It hardens how component messages from the browser are handled and fixes several ways a crafted request could reach server-side state it should not. Upgrading is strongly recommended for all installations.
@@ -564,7 +569,7 @@ Child components will not *by default* render the parent component anymore. If t
 ## v0.18.0
 
 - Only send updated data back in the response to reduce network latency.
-- Experimental support for [queuing up requests](queue-requests.md) to alleviate race conditions when functions take a long time to process.
+- Experimental support for queuing up requests to alleviate race conditions when functions take a long time to process.
 - Bug fix: prevent race condition where an instantiated component class would be inadvertently re-used for component views that are slow to render
 - Bug fix: use the correct component name to call a [component method from "outside" the component](actions.md#calling-methods).
 - Deprecated: `DJANGO_UNICORN` setting has been renamed to `UNICORN`.

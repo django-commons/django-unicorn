@@ -4,7 +4,6 @@ from functools import lru_cache
 
 import orjson
 from django.conf import settings
-from django.core.cache import caches
 from django.forms import ValidationError
 from django.http import HttpRequest
 from django.utils.module_loading import import_string
@@ -12,8 +11,8 @@ from django.utils.module_loading import import_string
 from django_unicorn.cacher import cache_full_tree
 from django_unicorn.components import UnicornView
 from django_unicorn.components.unicorn_template_response import get_root_element
-from django_unicorn.errors import RenderNotModifiedError, UnicornAuthenticationError, UnicornViewError
-from django_unicorn.settings import get_cache_alias, get_serial_enabled, get_serial_timeout
+from django_unicorn.errors import UnicornAuthenticationError
+from django_unicorn.settings import get_setting
 from django_unicorn.signals import (
     component_completed,
     component_hydrated,
@@ -58,93 +57,28 @@ def _has_login_required_middleware(middleware: tuple[str, ...]) -> bool:
     return False
 
 
+@lru_cache(maxsize=1)
+def _warn_about_serial_setting() -> None:
+    """
+    Logs once per process if the removed `SERIAL` setting is still enabled.
+    """
+
+    if (get_setting("SERIAL") or {}).get("ENABLED"):
+        logger.warning("The `SERIAL` setting was removed and is ignored. Requests are no longer queued.")
+
+
 class UnicornMessageHandler:
     def __init__(self, request: HttpRequest):
         self.request = request
 
     def handle(self, component_request: ComponentRequest) -> dict:
         """
-        Process a `ComponentRequest` by adding it to the cache and then either:
-            - processing all of the component requests in the cache and returning the resulting value if
-                it is the first component request for that particular component name + component id combination
-            - return a `dict` saying that the request has been queued
+        Process a `ComponentRequest` and return the data for the response.
         """
-        if not get_serial_enabled():
-            return self._process_request(component_request)
 
-        cache = caches[get_cache_alias()]
-        queue_cache_key = f"unicorn:queue:{component_request.id}"
-        component_requests = cache.get(queue_cache_key) or []
+        _warn_about_serial_setting()
 
-        # Remove `request` from `ComponentRequest` before caching because it is not pickleable
-        component_request.request = None
-        component_requests.append(component_request)
-
-        cache.set(
-            queue_cache_key,
-            component_requests,
-            timeout=get_serial_timeout(),
-        )
-
-        if len(component_requests) > 1:
-            original_epoch = component_requests[0].epoch
-            return {
-                "queued": True,
-                "epoch": component_request.epoch,
-                "original_epoch": original_epoch,
-            }
-
-        return self._handle_queued_component_requests(queue_cache_key)
-
-    def _handle_queued_component_requests(self, queue_cache_key) -> dict:
-        cache = caches[get_cache_alias()]
-        component_requests = cache.get(queue_cache_key)
-
-        if not component_requests or not isinstance(component_requests, list):
-            raise UnicornViewError(f"No request found for {queue_cache_key}")
-
-        component_requests = sorted(component_requests, key=lambda r: r.epoch)
-        first_component_request = component_requests[0]
-
-        # Restore request object since it was removed for pickling
-        first_component_request.request = self.request
-
-        try:
-            first_json_result = self._process_request(first_component_request)
-        except RenderNotModifiedError:
-            raise
-        finally:
-            component_requests = cache.get(queue_cache_key)
-            if component_requests:
-                component_requests.pop(0)
-                cache.set(
-                    queue_cache_key,
-                    component_requests,
-                    timeout=get_serial_timeout(),
-                )
-
-        if component_requests:
-            merged_component_request = None
-            for additional_component_request in copy.deepcopy(component_requests):
-                if merged_component_request:
-                    merged_component_request.action_queue.extend(additional_component_request.action_queue)
-                else:
-                    merged_component_request = additional_component_request
-                    for key, val in first_json_result.get("data", {}).items():
-                        merged_component_request.data[key] = val
-
-                component_requests.pop(0)
-                cache.set(
-                    queue_cache_key,
-                    component_requests,
-                    timeout=get_serial_timeout(),
-                )
-
-            if merged_component_request:
-                merged_component_request.request = self.request
-                return self.handle(merged_component_request)
-
-        return first_json_result
+        return self._process_request(component_request)
 
     def _check_authentication(self, component_class: type[UnicornView]) -> None:
         """
