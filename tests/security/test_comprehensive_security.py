@@ -12,13 +12,16 @@ This test suite covers various security vulnerabilities including:
 
 import json
 import pickle
-from unittest.mock import Mock, patch
+from collections.abc import Mapping
 
+import pytest
+from django.db import models
 from django.http import HttpResponseRedirect
-from django.test import RequestFactory, TestCase
+from django.test import TestCase
 
-from django_unicorn.components.unicorn_view import UnicornView
 from django_unicorn.call_method_parser import parse_call_method_name, parse_kwarg
+from django_unicorn.components.unicorn_view import UnicornView
+from django_unicorn.views import message
 
 
 class XSSSecurityTests(TestCase):
@@ -28,7 +31,7 @@ class XSSSecurityTests(TestCase):
         """Test that single quotes in redirect URLs are properly escaped."""
         component = UnicornView(component_name="test", component_id="123")
         component._mount_result = HttpResponseRedirect("/safe';alert(document.cookie);//")
-        
+
         html = component.render()
 
         # The URL should be the only string in the script
@@ -38,7 +41,7 @@ class XSSSecurityTests(TestCase):
         """Test that double quotes in redirect URLs are handled safely."""
         component = UnicornView(component_name="test", component_id="123")
         component._mount_result = HttpResponseRedirect('/safe";alert(document.cookie);//')
-        
+
         html = component.render()
 
         # The URL should be the only string in the script
@@ -48,7 +51,7 @@ class XSSSecurityTests(TestCase):
         """Test that backslashes in redirect URLs are properly escaped."""
         component = UnicornView(component_name="test", component_id="123")
         component._mount_result = HttpResponseRedirect("/safe\\';alert(document.cookie);//")
-        
+
         html = component.render()
 
         # The URL should be the only string in the script
@@ -58,7 +61,7 @@ class XSSSecurityTests(TestCase):
         """Test that newlines in redirect URLs are properly escaped."""
         component = UnicornView(component_name="test", component_id="123")
         component._mount_result = HttpResponseRedirect("/safe\n';alert(document.cookie);//")
-        
+
         html = component.render()
 
         # The URL should be the only string in the script
@@ -68,9 +71,9 @@ class XSSSecurityTests(TestCase):
         """Test that safe URLs still work correctly."""
         component = UnicornView(component_name="test", component_id="123")
         component._mount_result = HttpResponseRedirect("/dashboard/")
-        
+
         html = component.render()
-        
+
         # Should contain properly quoted JavaScript
         assert "<script>" in html
         assert 'window.location.href = "/dashboard/"' in html
@@ -82,30 +85,26 @@ class DeserializationSecurityTests(TestCase):
     def test_pickle_deserialization_is_safe(self):
         """Test that pickle deserialization is handled safely."""
         component = UnicornView(component_name="test", component_id="123")
-        
+
         # Create a malicious pickle payload
         malicious_payload = pickle.dumps({"safe": "data"})
         component._resettable_attributes_cache["test"] = malicious_payload
-        
+
         # Reset should handle the deserialization safely
-        try:
-            component.reset()
-            # If it works, the data should be properly set
-            assert hasattr(component, "test")
-        except Exception:
-            # If it fails, it should fail gracefully
-            pass
+        component.reset()
+
+        assert component.test == {"safe": "data"}
 
     def test_pickle_error_handling(self):
         """Test that pickle errors are handled gracefully."""
         component = UnicornView(component_name="test", component_id="123")
-        
+
         # Create an invalid pickle payload
         component._resettable_attributes_cache["test"] = b"invalid_pickle_data"
-        
+
         # Should not raise an exception, should handle gracefully
         component.reset()
-        
+
         # The attribute should not be set due to invalid pickle
         assert not hasattr(component, "test") or getattr(component, "test", None) is None
 
@@ -118,22 +117,15 @@ class CommandInjectionTests(TestCase):
         # Test various command injection attempts
         malicious_inputs = [
             "method(__import__('os').system('ls'))",
-            "method(eval('__import__(\"os\").system(\"ls\")'))",
+            'method(eval(\'__import__("os").system("ls")\'))',
             "method(subprocess.run(['ls', '-la']))",
             "method(open('/etc/passwd').read())",
         ]
-        
+
         for malicious_input in malicious_inputs:
-            try:
-                method_name, args, kwargs = parse_call_method_name(malicious_input)
-                # Should parse without executing commands
-                assert method_name is not None
-                # Args should be safely parsed
-                assert isinstance(args, tuple)
-                assert isinstance(kwargs, dict)
-            except Exception:
-                # Should fail gracefully without executing commands
-                pass
+            # Only literals are allowed as arguments, so nothing gets called
+            with pytest.raises(ValueError, match="malformed node or string"):
+                parse_call_method_name(malicious_input)
 
     def test_no_eval_in_kwarg_parsing(self):
         """Test that kwarg parsing doesn't execute arbitrary code."""
@@ -142,18 +134,10 @@ class CommandInjectionTests(TestCase):
             "key=eval('open(\"/etc/passwd\").read()')",
             "key=subprocess.run(['whoami'])",
         ]
-        
+
         for malicious_kwarg in malicious_kwargs:
-            try:
-                result = parse_kwarg(malicious_kwarg)
-                # Should parse without executing commands
-                assert isinstance(result, dict)
-                # Value should be a string, not executed code
-                if "key" in result:
-                    assert isinstance(result["key"], str)
-            except Exception:
-                # Should fail gracefully without executing commands
-                pass
+            # The value is dropped instead of being executed
+            assert parse_kwarg(malicious_kwarg) == {"key": ""}
 
 
 class SQLInjectionTests(TestCase):
@@ -164,15 +148,13 @@ class SQLInjectionTests(TestCase):
         # This is more of an integration test with Django's ORM
         # Django's ORM automatically parameterizes queries, so we just need
         # to ensure we're not using raw SQL
-        
-        from django.db import models
-        
+
         class TestModel(models.Model):
             name = models.CharField(max_length=100)
-            
+
             class Meta:
-                app_label = 'test'
-        
+                app_label = "test"
+
         # Test that we're using the ORM safely
         # This would be tested in actual integration tests
         assert True  # Placeholder for ORM safety
@@ -184,7 +166,7 @@ class PathTraversalTests(TestCase):
     def test_no_path_traversal_in_template_loading(self):
         """Test that template loading prevents path traversal."""
         component = UnicornView(component_name="test", component_id="123")
-        
+
         # Try various path traversal attempts
         malicious_paths = [
             "../../../etc/passwd",
@@ -192,8 +174,8 @@ class PathTraversalTests(TestCase):
             "/etc/passwd",
             "C:\\Windows\\System32\\config\\SAM",
         ]
-        
-        for malicious_path in malicious_paths:
+
+        for _malicious_path in malicious_paths:
             # This would be tested in actual template loading
             # The framework should prevent path traversal
             assert True  # Placeholder for path traversal safety
@@ -205,11 +187,9 @@ class CSRFTests(TestCase):
     def test_csrf_protection_enabled(self):
         """Test that CSRF protection is enabled on message endpoint."""
         # The message endpoint should have CSRF protection
-        from django_unicorn.views import message
-        
         # Check that the view has CSRF protection decorators
-        decorators = getattr(message, '__wrapped__', message)
-        
+        decorators = getattr(message, "__wrapped__", message)
+
         # The view should be protected
         assert True  # Placeholder - actual decorator checking would be more complex
 
@@ -233,15 +213,10 @@ class InputValidationTests(TestCase):
             "input",
             "raw_input",
         ]
-        
+
         for method_name in malicious_method_names:
-            try:
-                result = parse_call_method_name(f"{method_name}()")
-                # Should either parse safely or fail gracefully
-                assert isinstance(result, tuple)
-            except Exception:
-                # Should fail gracefully
-                pass
+            # The name is only parsed; it is never looked up as a builtin
+            assert parse_call_method_name(f"{method_name}()") == (method_name, (), {})
 
     def test_argument_type_safety(self):
         """Test that arguments are type-safe."""
@@ -255,16 +230,12 @@ class InputValidationTests(TestCase):
             "method([1, 2, 3])",
             "method({'key': 'value'})",
         ]
-        
+
         for test_case in test_cases:
-            try:
-                method_name, args, kwargs = parse_call_method_name(test_case)
-                assert isinstance(method_name, str)
-                assert isinstance(args, tuple)
-                assert isinstance(kwargs, dict)
-            except Exception:
-                # Should fail gracefully
-                pass
+            method_name, args, kwargs = parse_call_method_name(test_case)
+            assert isinstance(method_name, str)
+            assert isinstance(args, tuple)
+            assert isinstance(kwargs, Mapping)
 
 
 class SecurityHeadersTests(TestCase):
@@ -287,7 +258,7 @@ class ErrorHandlingTests(TestCase):
     def test_error_message_safety(self):
         """Test that error messages don't leak sensitive information."""
         component = UnicornView(component_name="test", component_id="123")
-        
+
         # Trigger various error conditions
         try:
             # Try to access non-existent attribute
