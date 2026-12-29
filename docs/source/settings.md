@@ -32,7 +32,7 @@ Specify the modules to look for components. Defaults to `["unicorn",]`.
 
 ## CACHE_ALIAS
 
-The alias to use for caching. Only used by the experimental serialization of requests for now. Defaults to `"default"`.
+The alias of the [cache](caching.md) that stores components, and queued requests when [`SERIAL`](#serial) is enabled. It should be shared between processes in production. Defaults to `"default"`.
 
 ## MINIFY_HTML
 

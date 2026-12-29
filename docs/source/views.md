@@ -636,6 +636,8 @@ Components are pickled and cached for the duration of the AJAX request. This mea
 Do not store unpickleable objects (e.g. generators) on the component instance.
 ```
 
+See [Caching](caching.md) for how to set up the cache in production.
+
 If you need to use an unpickleable object, either convert it to a pickleable type (e.g. convert a generator to a list) or re-initialize it within the method that needs it without storing it on `self`.
 
 ```{note}
