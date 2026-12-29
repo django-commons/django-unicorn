@@ -63,6 +63,18 @@ def is_data_attribute(obj: Any, name: str) -> bool:
     return is_data_object(obj) and not name.startswith("_") and not callable(getattr(type(obj), name, None))
 
 
+def is_component_attribute(component: Any, name: str) -> bool:
+    """
+    Whether `name` is a public attribute of the component, and not a method or a class.
+    """
+
+    return (
+        component._is_public(name)
+        and not callable(getattr(type(component), name, None))
+        and not callable(vars(component).get(name))
+    )
+
+
 def check_property_access(obj: Any, name: str, property_name: str) -> None:
     """
     Raises a `UnicornViewError` if the client is not allowed to access `name` on `obj`.
@@ -81,7 +93,7 @@ def check_property_access(obj: Any, name: str, property_name: str) -> None:
         allowed = name.isdecimal()
     elif not isinstance(obj, type) and hasattr(obj, "_is_public"):
         # Can assume that `obj` is a component
-        allowed = obj._is_public(name)
+        allowed = is_component_attribute(obj, name)
     else:
         # Let `None` through because an optional field might not be set; there is nothing to reach from it
         allowed = obj is None or is_data_attribute(obj, name)
