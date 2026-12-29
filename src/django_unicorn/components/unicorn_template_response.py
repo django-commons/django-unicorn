@@ -41,6 +41,9 @@ EMPTY_ELEMENTS = (
 )
 
 
+DOCTYPE_RE = re.compile(r"\s*(<!doctype[^>]*>)", re.IGNORECASE)
+
+
 def is_html_well_formed(html_content: str) -> bool:
     """
     Whether the passed-in HTML is missing any closing elements which can cause issues when rendering.
@@ -147,6 +150,20 @@ def assert_has_single_wrapper_element(content: str, component_name: str) -> None
         )
 
 
+def get_page_html(root_element: html.HtmlElement, content: str) -> str:
+    """
+    Gets the HTML of the whole page that contains the root element of a direct view.
+    """
+
+    # Keep `meta` elements with a content type because `lxml` removes them by default
+    page = html_element_to_string(root_element.getroottree().getroot(), include_meta_content_type=True)
+
+    # Use the original doctype because `lxml` makes one up for a page that does not have it
+    doctype = DOCTYPE_RE.match(content)
+
+    return f"{doctype.group(1)}\n{page}" if doctype else page
+
+
 class UnicornTemplateResponse(TemplateResponse):
     def __init__(
         self,
@@ -242,13 +259,22 @@ class UnicornTemplateResponse(TemplateResponse):
 
         self.component.rendered(rendered_template)
         component_rendered.send(sender=self.component.__class__, component=self.component, html=rendered_template)
-        response.content = rendered_template
+
+        response_html = rendered_template
+
+        # The first render of a direct view is the whole page, but updates only replace the component
+        is_direct_view = "unicorn:view" in root_element.attrib or "u:view" in root_element.attrib
+
+        if self.init_js and is_direct_view and "<html" in content.lower():
+            response_html = get_page_html(root_element, content)
+
+        response.content = response_html
 
         if get_minify_html_enabled():
             from htmlmin import minify  # noqa: PLC0415  # type: ignore
 
             minified_html = minify(response.content.decode())
-            if len(minified_html) < len(rendered_template):
+            if len(minified_html) < len(response_html):
                 response.content = minified_html
 
         return response
