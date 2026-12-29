@@ -4,14 +4,14 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Coverage for tests/components/test_unicorn_template_response_recursion.py: 97%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
-    <link rel="stylesheet" href="style_cb_9ff733b0.css" type="text/css">
-    <script src="coverage_html_cb_dd2e7eb5.js" defer></script>
+    <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
+    <script src="coverage_html_cb_54cfdca1.js" defer></script>
 </head>
 <body class="pyfile">
 <header>
     <div class="content">
         <h1>
-            <span class="text">Coverage for </span><b>tests&#8201;/&#8201;components&#8201;/&#8201;test_unicorn_template_response_recursion.py</b>:
+            <span class="text">Coverage for </span><b>tests<span class="sep">/</span>components<span class="sep">/</span>test_unicorn_template_response_recursion.py</b>:
             <span class="pc_cov">97%</span>
         </h1>
         <aside id="help_panel_wrapper">
@@ -66,8 +66,8 @@
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a id="nextFileLink" class="nav" href="z_a40f6d277e0496df_test_basic_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.13.1">coverage.py v7.13.1</a>,
-            created at 2026-03-07 18:54 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-29 14:14 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -94,28 +94,28 @@
     <p class="pln"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="key">class</span> <span class="nam">RecursionComponent</span><span class="op">(</span><span class="nam">UnicornView</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t">    <span class="nam">template_name</span> <span class="op">=</span> <span class="str">"templates/test_component.html"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t">    <span class="nam">template_name</span> <span class="op">=</span> <span class="str">&quot;templates/test_component.html&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t">    <span class="key">pass</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t"><span class="key">def</span> <span class="nam">test_child_component_cleanup_prevents_recursion_error</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="com"># 1. Create child component and simulate it having a large _json_tag (as if rendered)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t">    <span class="nam">child</span> <span class="op">=</span> <span class="nam">RecursionComponent</span><span class="op">(</span><span class="nam">component_name</span><span class="op">=</span><span class="str">"child"</span><span class="op">,</span> <span class="nam">component_id</span><span class="op">=</span><span class="str">"child_id"</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t">    <span class="nam">child</span> <span class="op">=</span> <span class="nam">RecursionComponent</span><span class="op">(</span><span class="nam">component_name</span><span class="op">=</span><span class="str">&quot;child&quot;</span><span class="op">,</span> <span class="nam">component_id</span><span class="op">=</span><span class="str">&quot;child_id&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t">    <span class="com"># Create a deep DOM to ensure recursion error would happen if not cleaned up</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t">    <span class="nam">depth</span> <span class="op">=</span> <span class="num">2000</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">    <span class="nam">html_content</span> <span class="op">=</span> <span class="str">"&lt;div>"</span> <span class="op">+</span> <span class="op">(</span><span class="str">"&lt;span>"</span> <span class="op">*</span> <span class="nam">depth</span><span class="op">)</span> <span class="op">+</span> <span class="str">"Hello"</span> <span class="op">+</span> <span class="op">(</span><span class="str">"&lt;/span>"</span> <span class="op">*</span> <span class="nam">depth</span><span class="op">)</span> <span class="op">+</span> <span class="str">"&lt;/div>"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">    <span class="nam">html_content</span> <span class="op">=</span> <span class="str">&quot;&lt;div&gt;&quot;</span> <span class="op">+</span> <span class="op">(</span><span class="str">&quot;&lt;span&gt;&quot;</span> <span class="op">*</span> <span class="nam">depth</span><span class="op">)</span> <span class="op">+</span> <span class="str">&quot;Hello&quot;</span> <span class="op">+</span> <span class="op">(</span><span class="str">&quot;&lt;/span&gt;&quot;</span> <span class="op">*</span> <span class="nam">depth</span><span class="op">)</span> <span class="op">+</span> <span class="str">&quot;&lt;/div&gt;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="nam">child</span><span class="op">.</span><span class="nam">_json_tag</span> <span class="op">=</span> <span class="nam">html</span><span class="op">.</span><span class="nam">fragment_fromstring</span><span class="op">(</span><span class="nam">html_content</span><span class="op">)</span>  <span class="com"># type: ignore</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">    <span class="nam">child</span><span class="op">.</span><span class="nam">_init_script</span> <span class="op">=</span> <span class="str">"Unicorn.componentInit({});"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">    <span class="nam">child</span><span class="op">.</span><span class="nam">_init_script</span> <span class="op">=</span> <span class="str">&quot;Unicorn.componentInit({});&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t">    <span class="com"># 2. Create parent component and link child</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">    <span class="nam">parent</span> <span class="op">=</span> <span class="nam">RecursionComponent</span><span class="op">(</span><span class="nam">component_name</span><span class="op">=</span><span class="str">"parent"</span><span class="op">,</span> <span class="nam">component_id</span><span class="op">=</span><span class="str">"parent_id"</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">    <span class="nam">parent</span> <span class="op">=</span> <span class="nam">RecursionComponent</span><span class="op">(</span><span class="nam">component_name</span><span class="op">=</span><span class="str">&quot;parent&quot;</span><span class="op">,</span> <span class="nam">component_id</span><span class="op">=</span><span class="str">&quot;parent_id&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">    <span class="nam">parent</span><span class="op">.</span><span class="nam">children</span><span class="op">.</span><span class="nam">append</span><span class="op">(</span><span class="nam">child</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="com"># 3. Setup UnicornTemplateResponse for parent</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">request</span> <span class="op">=</span> <span class="nam">RequestFactory</span><span class="op">(</span><span class="op">)</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">"/"</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">request</span> <span class="op">=</span> <span class="nam">RequestFactory</span><span class="op">(</span><span class="op">)</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;/&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">    <span class="nam">template</span> <span class="op">=</span> <span class="nam">MagicMock</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="nam">template</span><span class="op">.</span><span class="nam">render</span><span class="op">.</span><span class="nam">return_value</span> <span class="op">=</span> <span class="str">"&lt;html>&lt;body>&lt;div unicorn:view>Parent Content&lt;/div>&lt;/body>&lt;/html>"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="nam">template</span><span class="op">.</span><span class="nam">render</span><span class="op">.</span><span class="nam">return_value</span> <span class="op">=</span> <span class="str">&quot;&lt;html&gt;&lt;body&gt;&lt;div unicorn:view&gt;Parent Content&lt;/div&gt;&lt;/body&gt;&lt;/html&gt;&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">    <span class="nam">response</span> <span class="op">=</span> <span class="nam">UnicornTemplateResponse</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t">        <span class="nam">template</span><span class="op">=</span><span class="nam">template</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -133,9 +133,9 @@
     <p class="run"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">        <span class="nam">response</span><span class="op">.</span><span class="nam">render</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t50" href="#t50">50</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t51" href="#t51">51</a></span><span class="t">        <span class="com"># 5. Verify pickling parent works</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t52" href="#t52">52</a></span><span class="t">        <span class="com"># Manually delete _json_tag since it's not automatically deleted anymore</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t52" href="#t52">52</a></span><span class="t">        <span class="com"># Manually delete _json_tag since it&#x27;s not automatically deleted anymore</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t53" href="#t53">53</a></span><span class="t">        <span class="com"># but it would cause a recursion error if we try to pickle it with a deep DOM</span>&nbsp;</span><span class="r"></span></p>
-    <p class="par run show_par"><span class="n"><a id="t54" href="#t54">54</a></span><span class="t">        <span class="key">if</span> <span class="nam">hasattr</span><span class="op">(</span><span class="nam">child</span><span class="op">,</span> <span class="str">"_json_tag"</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">54&#x202F;&#x219B;&#x202F;57</span><span class="annotate long">line 54 didn't jump to line 57 because the condition on line 54 was always true</span></span></p>
+    <p class="par run show_par"><span class="n"><a id="t54" href="#t54">54</a></span><span class="t">        <span class="key">if</span> <span class="nam">hasattr</span><span class="op">(</span><span class="nam">child</span><span class="op">,</span> <span class="str">&quot;_json_tag&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"><span class="annotate short">54&#x202F;&#x219B;&#x202F;57</span><span class="annotate long">line 54 didn't jump to line 57 because the condition on line 54 was always true</span></span></p>
     <p class="run"><span class="n"><a id="t55" href="#t55">55</a></span><span class="t">            <span class="key">del</span> <span class="nam">child</span><span class="op">.</span><span class="nam">_json_tag</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t56" href="#t56">56</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t57" href="#t57">57</a></span><span class="t">        <span class="nam">pickle</span><span class="op">.</span><span class="nam">dumps</span><span class="op">(</span><span class="nam">parent</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -150,8 +150,8 @@
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a class="nav" href="z_a40f6d277e0496df_test_basic_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.13.1">coverage.py v7.13.1</a>,
-            created at 2026-03-07 18:54 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-29 14:14 +0000
         </p>
     </div>
 </footer>

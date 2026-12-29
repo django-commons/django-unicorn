@@ -4,14 +4,14 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Coverage for tests/templatetags/test_unicorn_scripts.py: 100%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
-    <link rel="stylesheet" href="style_cb_9ff733b0.css" type="text/css">
-    <script src="coverage_html_cb_dd2e7eb5.js" defer></script>
+    <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
+    <script src="coverage_html_cb_54cfdca1.js" defer></script>
 </head>
 <body class="pyfile">
 <header>
     <div class="content">
         <h1>
-            <span class="text">Coverage for </span><b>tests&#8201;/&#8201;templatetags&#8201;/&#8201;test_unicorn_scripts.py</b>:
+            <span class="text">Coverage for </span><b>tests<span class="sep">/</span>templatetags<span class="sep">/</span>test_unicorn_scripts.py</b>:
             <span class="pc_cov">100%</span>
         </h1>
         <aside id="help_panel_wrapper">
@@ -66,8 +66,8 @@
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a id="nextFileLink" class="nav" href="z_a44f0ac069e85531_test_cacher_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.13.1">coverage.py v7.13.1</a>,
-            created at 2026-03-07 18:54 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-29 14:14 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -88,48 +88,48 @@
     <p class="run"><span class="n"><a id="t4" href="#t4">4</a></span><span class="t"><span class="key">def</span> <span class="nam">test_unicorn_scripts</span><span class="op">(</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t">    <span class="nam">actual</span> <span class="op">=</span> <span class="nam">unicorn_scripts</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_HEADER_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"X-CSRFTOKEN"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_COOKIE_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"csrftoken"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"MINIFIED"</span><span class="op">]</span> <span class="key">is</span> <span class="key">True</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_HEADER_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;X-CSRFTOKEN&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_COOKIE_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;csrftoken&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;MINIFIED&quot;</span><span class="op">]</span> <span class="key">is</span> <span class="key">True</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="key">def</span> <span class="nam">test_unicorn_scripts_debug</span><span class="op">(</span><span class="nam">settings</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">DEBUG</span> <span class="op">=</span> <span class="key">True</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t">    <span class="nam">actual</span> <span class="op">=</span> <span class="nam">unicorn_scripts</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_HEADER_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"X-CSRFTOKEN"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_COOKIE_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"csrftoken"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"MINIFIED"</span><span class="op">]</span> <span class="key">is</span> <span class="key">False</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_HEADER_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;X-CSRFTOKEN&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_COOKIE_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;csrftoken&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;MINIFIED&quot;</span><span class="op">]</span> <span class="key">is</span> <span class="key">False</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t"><span class="key">def</span> <span class="nam">test_unicorn_scripts_minified_true</span><span class="op">(</span><span class="nam">settings</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span> <span class="op">=</span> <span class="op">{</span><span class="str">"MINIFIED"</span><span class="op">:</span> <span class="key">True</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span> <span class="op">=</span> <span class="op">{</span><span class="str">&quot;MINIFIED&quot;</span><span class="op">:</span> <span class="key">True</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">    <span class="nam">actual</span> <span class="op">=</span> <span class="nam">unicorn_scripts</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_HEADER_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"X-CSRFTOKEN"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_COOKIE_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"csrftoken"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"MINIFIED"</span><span class="op">]</span> <span class="key">is</span> <span class="key">True</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_HEADER_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;X-CSRFTOKEN&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_COOKIE_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;csrftoken&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;MINIFIED&quot;</span><span class="op">]</span> <span class="key">is</span> <span class="key">True</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t"><span class="key">def</span> <span class="nam">test_unicorn_scripts_minified_false</span><span class="op">(</span><span class="nam">settings</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span> <span class="op">=</span> <span class="op">{</span><span class="str">"MINIFIED"</span><span class="op">:</span> <span class="key">False</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span> <span class="op">=</span> <span class="op">{</span><span class="str">&quot;MINIFIED&quot;</span><span class="op">:</span> <span class="key">False</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">actual</span> <span class="op">=</span> <span class="nam">unicorn_scripts</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"MINIFIED"</span><span class="op">]</span> <span class="key">is</span> <span class="key">False</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;MINIFIED&quot;</span><span class="op">]</span> <span class="key">is</span> <span class="key">False</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t36" href="#t36">36</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t37" href="#t37">37</a></span><span class="t"><span class="key">def</span> <span class="nam">test_unicorn_scripts_csrf_header_name</span><span class="op">(</span><span class="nam">settings</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t38" href="#t38">38</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">CSRF_HEADER_NAME</span> <span class="op">=</span> <span class="str">"HTTP_X_UNICORN"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t38" href="#t38">38</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">CSRF_HEADER_NAME</span> <span class="op">=</span> <span class="str">&quot;HTTP_X_UNICORN&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t">    <span class="nam">actual</span> <span class="op">=</span> <span class="nam">unicorn_scripts</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_HEADER_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"X-UNICORN"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_HEADER_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;X-UNICORN&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t"><span class="key">def</span> <span class="nam">test_unicorn_scripts_csrf_cookie_name</span><span class="op">(</span><span class="nam">settings</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">CSRF_COOKIE_NAME</span> <span class="op">=</span> <span class="str">"unicorn-csrftoken"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">CSRF_COOKIE_NAME</span> <span class="op">=</span> <span class="str">&quot;unicorn-csrftoken&quot;</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t46" href="#t46">46</a></span><span class="t">    <span class="nam">actual</span> <span class="op">=</span> <span class="nam">unicorn_scripts</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">"CSRF_COOKIE_NAME"</span><span class="op">]</span> <span class="op">==</span> <span class="str">"unicorn-csrftoken"</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="key">assert</span> <span class="nam">actual</span><span class="op">[</span><span class="str">&quot;CSRF_COOKIE_NAME&quot;</span><span class="op">]</span> <span class="op">==</span> <span class="str">&quot;unicorn-csrftoken&quot;</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -138,8 +138,8 @@
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a class="nav" href="z_a44f0ac069e85531_test_cacher_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.13.1">coverage.py v7.13.1</a>,
-            created at 2026-03-07 18:54 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-29 14:14 +0000
         </p>
     </div>
 </footer>

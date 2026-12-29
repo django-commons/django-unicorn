@@ -4,14 +4,14 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Coverage for tests/components/test_issue_650.py: 100%</title>
     <link rel="icon" sizes="32x32" href="favicon_32_cb_c827f16f.png">
-    <link rel="stylesheet" href="style_cb_9ff733b0.css" type="text/css">
-    <script src="coverage_html_cb_dd2e7eb5.js" defer></script>
+    <link rel="stylesheet" href="style_cb_4667309f.css" type="text/css">
+    <script src="coverage_html_cb_54cfdca1.js" defer></script>
 </head>
 <body class="pyfile">
 <header>
     <div class="content">
         <h1>
-            <span class="text">Coverage for </span><b>tests&#8201;/&#8201;components&#8201;/&#8201;test_issue_650.py</b>:
+            <span class="text">Coverage for </span><b>tests<span class="sep">/</span>components<span class="sep">/</span>test_issue_650.py</b>:
             <span class="pc_cov">100%</span>
         </h1>
         <aside id="help_panel_wrapper">
@@ -66,8 +66,8 @@
             <a id="indexLink" class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a id="nextFileLink" class="nav" href="z_f7b9d1c1d0dbd787_test_issue_668_repro_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.13.1">coverage.py v7.13.1</a>,
-            created at 2026-03-07 18:54 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-29 14:14 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -89,7 +89,7 @@
     <p class="pln"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="key">class</span> <span class="nam">PropertyView</span><span class="op">(</span><span class="nam">UnicornView</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t">    <span class="key">class</span> <span class="nam">Meta</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t">        <span class="nam">javascript_exclude</span> <span class="op">=</span> <span class="op">(</span><span class="str">"user_id"</span><span class="op">,</span> <span class="str">"cached_user_id"</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t">        <span class="nam">javascript_exclude</span> <span class="op">=</span> <span class="op">(</span><span class="str">&quot;user_id&quot;</span><span class="op">,</span> <span class="str">&quot;cached_user_id&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t">    <span class="op">@</span><span class="nam">property</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t">    <span class="key">def</span> <span class="nam">user_id</span><span class="op">(</span><span class="nam">self</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
@@ -105,15 +105,15 @@
     <p class="pln"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t22" href="#t22">22</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t"><span class="key">def</span> <span class="nam">test_issue_650_property_access_on_restore</span><span class="op">(</span><span class="nam">settings</span><span class="op">,</span> <span class="nam">rf</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="nam">request</span> <span class="op">=</span> <span class="nam">rf</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">"/"</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="nam">request</span> <span class="op">=</span> <span class="nam">rf</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;/&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t">    <span class="nam">request</span><span class="op">.</span><span class="nam">user</span> <span class="op">=</span> <span class="nam">User</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t">    <span class="com"># Register component</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span> <span class="op">=</span> <span class="op">{</span><span class="op">**</span><span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span><span class="op">,</span> <span class="str">"COMPONENTS"</span><span class="op">:</span> <span class="op">{</span><span class="str">"property-view"</span><span class="op">:</span> <span class="nam">PropertyView</span><span class="op">}</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t">    <span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span> <span class="op">=</span> <span class="op">{</span><span class="op">**</span><span class="nam">settings</span><span class="op">.</span><span class="nam">UNICORN</span><span class="op">,</span> <span class="str">&quot;COMPONENTS&quot;</span><span class="op">:</span> <span class="op">{</span><span class="str">&quot;property-view&quot;</span><span class="op">:</span> <span class="nam">PropertyView</span><span class="op">}</span><span class="op">}</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t30" href="#t30">30</a></span><span class="t">    <span class="com"># 1. Create component</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="nam">component_id</span> <span class="op">=</span> <span class="str">"test-issue-650"</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">component</span> <span class="op">=</span> <span class="nam">UnicornView</span><span class="op">.</span><span class="nam">create</span><span class="op">(</span><span class="nam">component_id</span><span class="op">=</span><span class="nam">component_id</span><span class="op">,</span> <span class="nam">component_name</span><span class="op">=</span><span class="str">"property-view"</span><span class="op">,</span> <span class="nam">request</span><span class="op">=</span><span class="nam">request</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t31" href="#t31">31</a></span><span class="t">    <span class="nam">component_id</span> <span class="op">=</span> <span class="str">&quot;test-issue-650&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t32" href="#t32">32</a></span><span class="t">    <span class="nam">component</span> <span class="op">=</span> <span class="nam">UnicornView</span><span class="op">.</span><span class="nam">create</span><span class="op">(</span><span class="nam">component_id</span><span class="op">=</span><span class="nam">component_id</span><span class="op">,</span> <span class="nam">component_name</span><span class="op">=</span><span class="str">&quot;property-view&quot;</span><span class="op">,</span> <span class="nam">request</span><span class="op">=</span><span class="nam">request</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t33" href="#t33">33</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t34" href="#t34">34</a></span><span class="t">    <span class="key">assert</span> <span class="nam">component</span><span class="op">.</span><span class="nam">user_id</span> <span class="op">==</span> <span class="num">1</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t35" href="#t35">35</a></span><span class="t">    <span class="key">assert</span> <span class="nam">component</span><span class="op">.</span><span class="nam">cached_user_id</span> <span class="op">==</span> <span class="num">1</span>&nbsp;</span><span class="r"></span></p>
@@ -123,14 +123,14 @@
     <p class="pln"><span class="n"><a id="t39" href="#t39">39</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t40" href="#t40">40</a></span><span class="t">    <span class="com"># 2. Restore component</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t41" href="#t41">41</a></span><span class="t">    <span class="com"># We use the same request logic as if it was a new request</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">    <span class="nam">request2</span> <span class="op">=</span> <span class="nam">rf</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">"/"</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t42" href="#t42">42</a></span><span class="t">    <span class="nam">request2</span> <span class="op">=</span> <span class="nam">rf</span><span class="op">.</span><span class="nam">get</span><span class="op">(</span><span class="str">&quot;/&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t43" href="#t43">43</a></span><span class="t">    <span class="nam">request2</span><span class="op">.</span><span class="nam">user</span> <span class="op">=</span> <span class="nam">User</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t44" href="#t44">44</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">    <span class="nam">component_restored</span> <span class="op">=</span> <span class="nam">UnicornView</span><span class="op">.</span><span class="nam">create</span><span class="op">(</span><span class="nam">component_id</span><span class="op">=</span><span class="nam">component_id</span><span class="op">,</span> <span class="nam">component_name</span><span class="op">=</span><span class="str">"property-view"</span><span class="op">,</span> <span class="nam">request</span><span class="op">=</span><span class="nam">request2</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t45" href="#t45">45</a></span><span class="t">    <span class="nam">component_restored</span> <span class="op">=</span> <span class="nam">UnicornView</span><span class="op">.</span><span class="nam">create</span><span class="op">(</span><span class="nam">component_id</span><span class="op">=</span><span class="nam">component_id</span><span class="op">,</span> <span class="nam">component_name</span><span class="op">=</span><span class="str">&quot;property-view&quot;</span><span class="op">,</span> <span class="nam">request</span><span class="op">=</span><span class="nam">request2</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t46" href="#t46">46</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t47" href="#t47">47</a></span><span class="t">    <span class="com"># This fails if request is not set on restored component</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t48" href="#t48">48</a></span><span class="t">    <span class="key">assert</span> <span class="nam">component_restored</span><span class="op">.</span><span class="nam">user_id</span> <span class="op">==</span> <span class="num">1</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">    <span class="com"># This also fails if request is not set AND it wasn't validly cached</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t49" href="#t49">49</a></span><span class="t">    <span class="com"># This also fails if request is not set AND it wasn&#x27;t validly cached</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t50" href="#t50">50</a></span><span class="t">    <span class="key">assert</span> <span class="nam">component_restored</span><span class="op">.</span><span class="nam">cached_user_id</span> <span class="op">==</span> <span class="num">1</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
@@ -140,8 +140,8 @@
             <a class="nav" href="index.html">&Hat; index</a> &nbsp; &nbsp;
             <a class="nav" href="z_f7b9d1c1d0dbd787_test_issue_668_repro_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
-            <a class="nav" href="https://coverage.readthedocs.io/en/7.13.1">coverage.py v7.13.1</a>,
-            created at 2026-03-07 18:54 +0000
+            <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
+            created at 2026-12-29 14:14 +0000
         </p>
     </div>
 </footer>
