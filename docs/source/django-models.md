@@ -14,6 +14,10 @@ One option is to customize the serialization of the model into a dictionary to o
 Another option is to use [Meta.exclude](views.md#exclude) or [Meta.javascript_exclude](views.md#javascript_exclude) so those fields are not exposed.
 :::
 
+:::{warning}
+A model exposed as a public property is also writable from the browser. Any concrete field that is not listed in [`Meta.exclude`](views.md#exclude) or [`Meta.javascript_exclude`](views.md#javascript_exclude) can be set by a crafted request, and a method that calls `save()` persists it — so a client could change a field the template never binds (mass assignment). Expose only the fields you intend to be editable: exclude the rest, serialize the model down to the values you need, or re-check sensitive fields server-side before saving.
+:::
+
 :::{code} html
 :force: true
 

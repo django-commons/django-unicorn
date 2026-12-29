@@ -511,6 +511,10 @@ A context variable can also be marked as `safe` in the template with the normal 
 ```
 ````
 
+```{warning}
+A field in `safe` is rendered without HTML encoding, and it is also writable from the browser like any other public property. If the field holds server-generated HTML (for example rendered Markdown or sanitized rich text) that should never be set by the client, also add it to [`Meta.exclude`](views.md#exclude), or store it in an attribute whose name starts with an underscore, so a crafted request cannot write unescaped content into it.
+```
+
 ### login_not_required
 
 By default, every component requires the user to be authenticated when Django's

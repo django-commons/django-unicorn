@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.68.0
+
+This is a security release. It hardens how component messages from the browser are handled and fixes several ways a crafted request could reach server-side state it should not. Upgrading is strongly recommended for all installations.
+
+**Security**
+- Bind the message checksum to the component's id and name so a checksum from one component can no longer be replayed against another, and resolve component names only to `UnicornView` subclasses so an arbitrary module can no longer be imported through the message endpoint.
+- Refuse dotted property names that walk from component data into non-data objects (for example a model's `_meta`, the shared `Meta` class, `response_class`, module globals, or `settings`), closing the class-pollution and property-traversal paths.
+- Reject browser writes to `Meta.javascript_exclude` fields, including nested names, and no longer leak a second deeply nested exclusion to the client.
+- Escape redirect URLs returned from `mount()` before they are written into the inline `<script>`, preventing JavaScript-string injection.
+- Run the `LoginRequiredMiddleware` authentication check before any component lifecycle hook, and recognize subclasses of `LoginRequiredMiddleware`.
+- Refuse to call inherited base-class methods (such as `create()`) from the browser while still allowing a component to define its own action of the same name.
+
+```{warning}
+Upgrading changes a few behaviours that an application may rely on:
+
+- The checksum now covers the component id and name as well as its data. Pages that were open before the upgrade, or requests served by a mix of old and new servers during a rolling deploy, receive a `Checksum does not match` error until the page is reloaded.
+- Sites that use a subclass of `LoginRequiredMiddleware` now return `401` to anonymous users for any component that does not set `Meta.login_not_required = True`. Add that flag to components that are meant to be public.
+- Property names that reach into a plain object or a `Form` through dotted notation are now refused rather than followed.
+- `Meta.javascript_exclude` given as a string now raises an error; it must be a list, tuple, or set.
+- Tests that signed messages with `generate_checksum(data)` must use `generate_component_checksum(data, component_id=..., component_name=...)` (see `tests/views/message/utils.py`).
+```
+
+## 0.67.0
+
+**Features**
+- Support `LoginRequiredMiddleware` on public components via `Meta.login_not_required` (Django 5.1+).
+- Allow Django `Form`/`ModelForm` instances to be passed as template kwargs without serialization or pickling errors.
+
+**Security**
+- Validate that the root of a property name is a public attribute before it can be read or written from the browser (CVE-2026-31815).
+- Block unsafe JavaScript function calls by default and add deeper security tests.
+
+**Fixes**
+- Initialize the `Unicorn` JavaScript namespace correctly and skip `script` tags when finding the root element.
+- `self.parent` no longer refers to a stale copy; updating child components via a parent method works again.
+
+## 0.66.1
+
+**Fixes**
+- Fix updating child components via a parent method.
+- Fix `self.parent` referring to a stale copy of the component.
+
 ## 0.66.0
 
 **Features**
