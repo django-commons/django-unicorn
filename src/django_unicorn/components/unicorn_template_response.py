@@ -8,6 +8,7 @@ from django.template.backends.django import Template
 from django.template.response import TemplateResponse
 from lxml import html
 
+from django_unicorn.cacher import cache_tree_after_render
 from django_unicorn.decorators import timed
 from django_unicorn.errors import (
     MissingComponentElementError,
@@ -192,6 +193,10 @@ class UnicornTemplateResponse(TemplateResponse):
 
     @timed
     def render(self):
+        with cache_tree_after_render():
+            return self._render()
+
+    def _render(self):
         response = super().render()
 
         if not self.component or not self.component.component_id:

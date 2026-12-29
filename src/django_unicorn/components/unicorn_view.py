@@ -20,7 +20,7 @@ from django.utils.safestring import mark_safe
 from django.views.generic.base import TemplateView
 
 from django_unicorn import serializer
-from django_unicorn.cacher import cache_full_tree, restore_from_cache
+from django_unicorn.cacher import cache_component, restore_from_cache
 from django_unicorn.components.fields import UnicornField
 from django_unicorn.components.unicorn_template_response import UnicornTemplateResponse
 from django_unicorn.decorators import timed
@@ -530,7 +530,7 @@ class Component(TemplateView):
             if COMPONENTS_MODULE_CACHE_ENABLED:
                 constructed_views_cache[self.component_id] = self
 
-            cache_full_tree(self)
+            cache_component(self)
         except UnicornCacheError as e:
             logger.warning(e)
 
@@ -1031,7 +1031,9 @@ class Component(TemplateView):
                 check_access(component_class)
 
         component_cache_key = f"unicorn:component:{component_id}"
-        cached_component = restore_from_cache(component_cache_key, request=request, check_access=check_access)
+        cached_component = restore_from_cache(
+            component_cache_key, request=request, check_access=check_access, parent=parent
+        )
 
         if not cached_component:
             # Note that `hydrate()` and `complete` don't need to be called here
