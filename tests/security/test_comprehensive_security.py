@@ -5,23 +5,23 @@ This test suite covers various security vulnerabilities including:
 - XSS vulnerabilities
 - Deserialization attacks
 - CSRF protection
-- SQL injection prevention
 - Command injection prevention
 - Path traversal attacks
 """
 
 import json
 import pickle
+import time
 from collections.abc import Mapping
 
 import pytest
-from django.db import models
 from django.http import HttpResponseRedirect
-from django.test import TestCase
+from django.test import Client, TestCase
+from tests.views.message.utils import post_and_get_response, sign_message
 
 from django_unicorn.call_method_parser import parse_call_method_name, parse_kwarg
 from django_unicorn.components.unicorn_view import UnicornView
-from django_unicorn.views import message
+from django_unicorn.errors import ComponentModuleLoadError
 
 
 class XSSSecurityTests(TestCase):
@@ -93,7 +93,7 @@ class DeserializationSecurityTests(TestCase):
         # Reset should handle the deserialization safely
         component.reset()
 
-        assert component.test == {"safe": "data"}
+        assert vars(component)["test"] == {"safe": "data"}
 
     def test_pickle_error_handling(self):
         """Test that pickle errors are handled gracefully."""
@@ -140,63 +140,56 @@ class CommandInjectionTests(TestCase):
             assert parse_kwarg(malicious_kwarg) == {"key": ""}
 
 
-class SQLInjectionTests(TestCase):
-    """Test SQL injection prevention."""
-
-    def test_model_query_parameterization(self):
-        """Test that model queries use parameterized queries."""
-        # This is more of an integration test with Django's ORM
-        # Django's ORM automatically parameterizes queries, so we just need
-        # to ensure we're not using raw SQL
-
-        class TestModel(models.Model):
-            name = models.CharField(max_length=100)
-
-            class Meta:
-                app_label = "test"
-
-        # Test that we're using the ORM safely
-        # This would be tested in actual integration tests
-        assert True  # Placeholder for ORM safety
-
-
 class PathTraversalTests(TestCase):
     """Test path traversal attack prevention."""
 
-    def test_no_path_traversal_in_template_loading(self):
-        """Test that template loading prevents path traversal."""
-        component = UnicornView(component_name="test", component_id="123")
-
-        # Try various path traversal attempts
-        malicious_paths = [
-            "../../../etc/passwd",
-            "..\\..\\..\\windows\\system32\\config\\sam",
-            "/etc/passwd",
-            "C:\\Windows\\System32\\config\\SAM",
+    def test_component_name_cannot_be_a_path(self):
+        """Test that a path is never accepted as a component name."""
+        test_cases = [
+            ("../../../etc/passwd", AssertionError),
+            ("..\\..\\..\\windows\\system32\\config\\sam", AssertionError),
+            ("/etc/passwd", ComponentModuleLoadError),
+            ("C:\\Windows\\System32\\config\\SAM", ComponentModuleLoadError),
         ]
 
-        for _malicious_path in malicious_paths:
-            # This would be tested in actual template loading
-            # The framework should prevent path traversal
-            assert True  # Placeholder for path traversal safety
+        for component_name, error in test_cases:
+            with self.subTest(component_name=component_name), pytest.raises(error):
+                UnicornView.create(component_id="traversal", component_name=component_name)
+
+    def test_message_rejects_parent_directories(self):
+        """Test that the message endpoint refuses a name with parent directories, even if it is signed."""
+        response = post_and_get_response(self.client, url="/message/../../../etc/passwd")
+
+        assert response == {"error": "Invalid component name"}
 
 
 class CSRFTests(TestCase):
     """Test CSRF protection."""
 
-    def test_csrf_protection_enabled(self):
-        """Test that CSRF protection is enabled on message endpoint."""
-        # The message endpoint should have CSRF protection
-        # Check that the view has CSRF protection decorators
-        decorators = getattr(message, "__wrapped__", message)
+    url = "/message/tests.views.fake_components.FakeComponent"
 
-        # The view should be protected
-        assert True  # Placeholder - actual decorator checking would be more complex
+    def setUp(self):
+        # The regular test client turns off CSRF checks
+        self.client = Client(enforce_csrf_checks=True)
 
-    def test_csrf_token_inclusion(self):
-        """Test that CSRF tokens are included in responses."""
-        # This would be tested in actual integration tests
-        assert True  # Placeholder for CSRF token inclusion
+    def _post(self, **kwargs):
+        message = {"actionQueue": [], "data": {}, "id": "csrf-test", "epoch": time.time()}
+
+        return self.client.post(self.url, sign_message(message, self.url), content_type="application/json", **kwargs)
+
+    def test_message_without_token_is_rejected(self):
+        """Test that a correctly signed message still needs a CSRF token."""
+        assert self._post().status_code == 403
+
+    def test_message_with_token_is_accepted(self):
+        """Test that the CSRF cookie set by the endpoint can be used to send a message."""
+        self.client.get(self.url)
+        token = self.client.cookies["csrftoken"].value
+
+        response = self._post(HTTP_X_CSRFTOKEN=token)
+
+        assert response.status_code == 200
+        assert response.json()["id"] == "csrf-test"
 
 
 class InputValidationTests(TestCase):
@@ -238,39 +231,23 @@ class InputValidationTests(TestCase):
             assert isinstance(kwargs, Mapping)
 
 
-class SecurityHeadersTests(TestCase):
-    """Test security headers are properly set."""
+class ResponseTests(TestCase):
+    """Test that responses can't be used to run scripts or to get internal information."""
 
-    def test_content_type_headers(self):
-        """Test that proper content-type headers are set."""
-        # This would be tested in actual integration tests
-        assert True  # Placeholder for content-type header testing
+    url = "/message/tests.views.fake_components.FakeComponent"
 
-    def test_x_frame_options(self):
-        """Test X-Frame-Options header."""
-        # This would be tested in actual integration tests
-        assert True  # Placeholder for X-Frame-Options testing
+    def test_response_is_json(self):
+        """Test that a browser won't treat the rendered component as a HTML page."""
+        response = post_and_get_response(self.client, url=self.url, return_response=True)
 
+        assert "dom" in response.json()
+        assert response["Content-Type"] == "application/json"
 
-class ErrorHandlingTests(TestCase):
-    """Test that errors don't leak sensitive information."""
+    def test_error_only_has_message(self):
+        """Test that an invalid checksum doesn't return the correct checksum or a stack trace."""
+        message = {"actionQueue": [], "data": {}, "id": "error-test", "epoch": time.time(), "meta": "invalid"}
 
-    def test_error_message_safety(self):
-        """Test that error messages don't leak sensitive information."""
-        component = UnicornView(component_name="test", component_id="123")
+        response = self.client.post(self.url, message, content_type="application/json")
 
-        # Trigger various error conditions
-        try:
-            # Try to access non-existent attribute
-            _ = component.non_existent_attribute
-        except Exception as e:
-            # Error message should not contain sensitive information
-            error_str = str(e)
-            sensitive_keywords = ["password", "secret", "key", "token", "csrf"]
-            for keyword in sensitive_keywords:
-                assert keyword.lower() not in error_str.lower()
-
-    def test_stack_trace_protection(self):
-        """Test that stack traces don't leak sensitive information in production."""
-        # This would be tested with DEBUG=False
-        assert True  # Placeholder for stack trace protection testing
+        assert response["Content-Type"] == "application/json"
+        assert response.json() == {"error": "Checksum does not match"}
