@@ -12,6 +12,7 @@
 - Do not let the browser change primary keys or many-to-many fields of a model, unless they are in the new [`Meta.javascript_writable`](views.md#javascript_writable). Many-to-many fields are saved immediately, so a public `user` property could be used to add the user to a group.
 - Models and `QuerySet`s can no longer be replaced with a dictionary or list from the browser.
 - `$refresh` no longer saves many-to-many fields.
+- Refuse actions with more than one method call, e.g. `rename('a').delete()`. Only the last method was called, so unescaped text in an action could change which method was called.
 
 ```{warning}
 Upgrading changes a few behaviours that an application may rely on:

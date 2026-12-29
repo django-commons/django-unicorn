@@ -74,6 +74,10 @@ Most basic Python types, including `string`, `int`, `float`, `bool`, `list`, `tu
 </div>
 ```
 
+```{warning}
+Use the [`escapejs`](https://docs.djangoproject.com/en/stable/ref/templates/builtins/#escapejs) filter for text in an action, e.g. `unicorn:click="rename('{{ name|escapejs }}')"`. The normal escaping in Django templates is not enough because the browser decodes the attribute, so a quote in the text could change the arguments of the action.
+```
+
 #### Coerced types
 
 Arguments with the types of `datetime`, `date`, `time`, `timedelta`, and `UUID` can be coerced by using a type annotation in the action method.

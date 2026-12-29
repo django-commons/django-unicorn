@@ -6,6 +6,7 @@ from functools import lru_cache
 from types import MappingProxyType
 from typing import Any
 
+from django_unicorn.errors import UnicornViewError
 from django_unicorn.typer import CASTERS
 
 logger = logging.getLogger(__name__)
@@ -48,6 +49,17 @@ def _get_expr_string(expr: ast.expr) -> str:
             break
 
     return expr_str
+
+
+def _is_dotted_name(expr: ast.expr) -> bool:
+    """
+    Whether the expression only has names, e.g. `parent.name`, and not calls or indexes, e.g. `get().name`.
+    """
+
+    while isinstance(expr, ast.Attribute):
+        expr = expr.value
+
+    return isinstance(expr, ast.Name)
 
 
 def _cast_value(value):
@@ -111,6 +123,9 @@ def _parse_kwarg(kwarg: str, *, raise_if_unparseable: bool) -> dict[str, Any]:
         if tree.body and isinstance(tree.body[0], ast.Assign):
             assign = tree.body[0]
 
+            if len(assign.targets) != 1 or not _is_dotted_name(assign.targets[0]):
+                raise InvalidKwargError(f"'{kwarg}' is invalid")
+
             try:
                 target = assign.targets[0]
                 key = _get_expr_string(target)
@@ -169,6 +184,11 @@ def _parse_call_method_name(call_method_name: str) -> tuple[str, tuple[Any, ...]
 
     if tree.body and isinstance(statement, ast.Call):
         call = tree.body[0].value  # type: ignore
+
+        # Only the last method would be called, e.g. `delete()` for `rename('a').delete()`
+        if not _is_dotted_name(call.func):
+            raise UnicornViewError("Only one method can be called in an action")
+
         method_name = _get_expr_string(call.func)
         args = [eval_value(arg) for arg in call.args]
         kwargs = {kw.arg: eval_value(kw.value) for kw in call.keywords}
