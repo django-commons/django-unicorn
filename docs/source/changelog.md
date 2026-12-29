@@ -15,12 +15,14 @@
 - Refuse actions with more than one method call, e.g. `rename('a').delete()`. Only the last method was called, so unescaped text in an action could change which method was called.
 - Keep attributes with an HTML comment escaped, including when `MINIFY_HTML` is enabled. Text in an attribute inside of a `noscript` element could be used for cross-site scripting.
 - Do not let the browser replace methods of a component with a value.
+- Do not let the browser directly call the hooks of a property, e.g. `resolved_name` or `updated_book_title`. Hooks are also no longer available in the template context.
 
 ```{warning}
 Upgrading changes a few behaviours that an application may rely on:
 
 - `unicorn:model` on a many-to-many field or primary key needs the name of the field in `Meta.javascript_writable`.
 - The `id` argument of the `unicorn` template tag is no longer used as the `unicorn:id` of the element.
+- Actions can't start with `updating_`, `updated_` or `resolved_` followed by the name of a property, because those are hooks.
 - `as_view(component_id=...)` is ignored because it would be the same for every visitor.
 - Lists, dictionaries and objects defined on the component class are copied for each instance. Changing them on `self` no longer changes the class.
 ```

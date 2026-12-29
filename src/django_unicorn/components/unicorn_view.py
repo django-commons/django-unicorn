@@ -6,6 +6,8 @@ import logging
 import pickle
 import sys
 from collections.abc import Callable, Sequence
+from datetime import date, time, timedelta
+from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Optional, cast
 
@@ -860,18 +862,28 @@ class Component(TemplateView):
     @timed
     def _set_hook_methods_cache(self) -> None:
         """
-        Caches the updating/updated attribute function names defined on the component.
+        Caches the updating/updated/resolved attribute function names defined on the component. This includes
+        hooks for nested names, e.g. `updated_book_title` for `book.title`.
         """
-        self._hook_methods_cache = []
+        hook_methods = []
 
-        for attribute_name in self._attribute_names_cache:
-            updating_function_name = f"updating_{attribute_name}"
-            updated_function_name = f"updated_{attribute_name}"
-            hook_function_names = [updating_function_name, updated_function_name]
+        for function_name in dir(type(self)):
+            prefix, _, property_name = function_name.partition("_")
 
-            for function_name in hook_function_names:
-                if hasattr(self, function_name):
-                    self._hook_methods_cache.append(function_name)
+            if prefix not in ("updating", "updated", "resolved") or not callable(getattr(type(self), function_name)):
+                continue
+
+            for attribute_name in self._attribute_names_cache:
+                # Only objects have nested names, so `updated_name_count` is not a hook when `name` is a string
+                is_nested = property_name.startswith(f"{attribute_name}_") and not isinstance(
+                    getattr(self, attribute_name, None), str | bytes | int | float | Decimal | date | time | timedelta
+                )
+
+                if property_name == attribute_name or is_nested:
+                    hook_methods.append(function_name)
+                    break
+
+        self._hook_methods_cache = hook_methods
 
     @timed
     def _set_resettable_attributes_cache(self) -> None:
