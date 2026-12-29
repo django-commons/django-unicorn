@@ -247,7 +247,8 @@ class UnicornTemplateResponse(TemplateResponse):
         if get_minify_html_enabled():
             from htmlmin import minify  # noqa: PLC0415  # type: ignore
 
-            minified_html = minify(response.content.decode())
+            # Keep escaped characters because some elements, e.g. `noscript`, need them in attributes
+            minified_html = minify(response.content.decode(), convert_charrefs=False)
             if len(minified_html) < len(rendered_template):
                 response.content = minified_html
 

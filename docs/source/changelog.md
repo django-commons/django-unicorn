@@ -13,6 +13,7 @@
 - Models and `QuerySet`s can no longer be replaced with a dictionary or list from the browser.
 - `$refresh` no longer saves many-to-many fields.
 - Refuse actions with more than one method call, e.g. `rename('a').delete()`. Only the last method was called, so unescaped text in an action could change which method was called.
+- Keep attributes with an HTML comment escaped, including when `MINIFY_HTML` is enabled. Text in an attribute inside of a `noscript` element could be used for cross-site scripting.
 
 ```{warning}
 Upgrading changes a few behaviours that an application may rely on:
