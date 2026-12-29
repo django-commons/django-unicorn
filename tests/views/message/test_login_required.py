@@ -196,6 +196,10 @@ class CustomLoginRequiredMiddleware(LoginRequiredMiddleware or object):
 class FakeLifecycleComponent(UnicornView):
     template_name = "templates/test_component.html"
 
+    def setup(self, request, *args, **kwargs):
+        lifecycle_calls.append("setup")
+        super().setup(request, *args, **kwargs)
+
     def mount(self):
         lifecycle_calls.append("mount")
 
@@ -214,11 +218,15 @@ class FakeLifecycleComponent(UnicornView):
 @pytest.mark.parametrize("cached", [False, True])
 def test_blocked_component_runs_no_code(settings, middleware, cached):
     settings.MIDDLEWARE = [*settings.MIDDLEWARE, middleware]
-    name = "tests.views.message.test_login_required.FakeLifecycleComponent"
+    # pytest might import this file with a different name than its path, so use `__name__` to make sure
+    # that the component and the test share the same `lifecycle_calls`
+    name = f"{__name__}.FakeLifecycleComponent"
     handler, component_request = _build_handler(name, AnonymousUser())
+    lifecycle_calls.clear()
 
     if cached:
         UnicornView.create(component_id=component_request.id, component_name=name)
+        assert "mount" in lifecycle_calls
 
     lifecycle_calls.clear()
 

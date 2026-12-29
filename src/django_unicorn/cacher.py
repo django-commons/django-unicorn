@@ -1,5 +1,6 @@
 import logging
 import pickle
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -148,16 +149,26 @@ def cache_full_tree(component: "UnicornView"):
             cache.set(_component.component_cache_key, _component)
 
 
-def restore_from_cache(component_cache_key: str, request: HttpRequest | None = None) -> "UnicornView":
+def restore_from_cache(
+    component_cache_key: str,
+    request: HttpRequest | None = None,
+    check_access: Callable[[type["UnicornView"]], None] | None = None,
+) -> "UnicornView":
     """
     Gets a cached unicorn view by key, restoring and getting cached parents and children
     and setting the request.
+
+    `check_access` is called with the class of the cached component before `setup()` is called on
+    anything in the tree. It should raise an exception to prevent the component from being used.
     """
 
     cache = caches[get_cache_alias()]
     cached_component = cache.get(component_cache_key)
 
     if cached_component:
+        if check_access is not None:
+            check_access(type(cached_component))
+
         roots = {}
         root: UnicornView = cached_component
         roots[root.component_cache_key] = root

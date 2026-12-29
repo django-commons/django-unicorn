@@ -1031,7 +1031,7 @@ class Component(TemplateView):
                 check_access(component_class)
 
         component_cache_key = f"unicorn:component:{component_id}"
-        cached_component = restore_from_cache(component_cache_key, request=request)
+        cached_component = restore_from_cache(component_cache_key, request=request, check_access=check_access)
 
         if not cached_component:
             # Note that `hydrate()` and `complete` don't need to be called here
@@ -1045,7 +1045,6 @@ class Component(TemplateView):
                 cached_component.calls = []
 
         if use_cache and cached_component:
-            _check_access(type(cached_component))
             logger.debug(f"Retrieve {component_id} from constructed views cache")
 
             cached_component.component_args = component_args
