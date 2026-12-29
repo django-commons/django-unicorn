@@ -184,6 +184,11 @@ def restore_from_cache(
             current = to_traverse.pop()
             if request:
                 current.setup(request)
+
+            if current.template_name is None:
+                # A `Template` is removed before the component is cached because it can't be pickled
+                current._set_default_template_name()
+
             current._validate_called = False
             current.calls = []
 
