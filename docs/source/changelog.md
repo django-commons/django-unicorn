@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+**Security**
+- Create a new component id for every request to a direct view. The id used to be created when the urls were loaded, so every visitor shared the same cached component.
+- The `id` argument of the `unicorn` template tag no longer replaces the component's id. Components with the same `id` shared their cached state, even for different users or components.
+- Do not store the parent or key of a component on the compiled template, which is shared between requests.
+
 **Removed**
 - Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.
 

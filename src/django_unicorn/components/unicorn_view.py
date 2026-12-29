@@ -68,6 +68,10 @@ STANDARD_COMPONENT_KWARG_KEYS = {
 }
 
 
+# Used by `as_view` because its arguments are shared by every request
+GENERATE_COMPONENT_ID = "__generate__"
+
+
 def convert_to_snake_case(s: str) -> str:
     # TODO: Better handling of dash->snake
     return s.replace("-", "_")
@@ -206,12 +210,12 @@ class Component(TemplateView):
         if not self.component_name:
             raise AssertionError("Component name is required")
 
-        if kwargs.get("id"):
-            # Sometimes the component_id is initially in kwargs["id"]
-            self.component_id = kwargs["id"]
-
-        if not hasattr(self, "component_id"):
-            raise AssertionError("Component id is required")
+        if self.component_id == GENERATE_COMPONENT_ID:
+            self.component_id = shortuuid.uuid()[:8]
+        elif not self.component_id and kwargs.get("id"):
+            # `id` should never replace an existing `component_id`. It isn't unique, so different users,
+            # or different components, would share the same cached component.
+            self.component_id = str(kwargs["id"])
 
         if not self.component_id:
             raise AssertionError("Component id is required")
@@ -519,6 +523,7 @@ class Component(TemplateView):
 
         # Put the component's class in a module cache
         views_cache[self.component_id] = (
+            self.component_name,
             self.__class__,
             parent,
             component_args,
@@ -1031,12 +1036,17 @@ class Component(TemplateView):
                 check_access(component_class)
 
         component_cache_key = f"unicorn:component:{component_id}"
-        cached_component = restore_from_cache(component_cache_key, request=request, check_access=check_access)
+        cached_component = restore_from_cache(
+            component_cache_key, request=request, check_access=check_access, component_name=component_name
+        )
 
         if not cached_component:
             # Note that `hydrate()` and `complete` don't need to be called here
             # because this path only happens for re-rendering from the view
             cached_component = constructed_views_cache.get(component_id)
+
+            if cached_component and cached_component.component_name != component_name:
+                cached_component = None
 
             if cached_component:
                 _check_access(type(cached_component))
@@ -1074,8 +1084,10 @@ class Component(TemplateView):
 
             return cached_component
 
-        if component_id in views_cache:
-            (component_class, parent, component_args, kwargs) = views_cache[component_id]
+        cached_view = views_cache.get(component_id)
+
+        if cached_view and cached_view[0] == component_name:
+            (_, component_class, parent, component_args, kwargs) = cached_view
             _check_access(component_class)
 
             component = construct_component(
@@ -1169,8 +1181,8 @@ class Component(TemplateView):
 
     @classonlymethod
     def as_view(cls, **initkwargs):  # noqa: N805
-        if "component_id" not in initkwargs:
-            initkwargs["component_id"] = shortuuid.uuid()[:8]
+        # `initkwargs` are created once when the urls are loaded, so an id in here would be shared by every user
+        initkwargs["component_id"] = GENERATE_COMPONENT_ID
 
         if "component_name" not in initkwargs:
             module_name = cls.__module__

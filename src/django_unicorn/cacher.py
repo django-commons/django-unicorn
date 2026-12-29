@@ -153,17 +153,23 @@ def restore_from_cache(
     component_cache_key: str,
     request: HttpRequest | None = None,
     check_access: Callable[[type["UnicornView"]], None] | None = None,
-) -> "UnicornView":
+    component_name: str | None = None,
+) -> "UnicornView | None":
     """
     Gets a cached unicorn view by key, restoring and getting cached parents and children
     and setting the request.
 
     `check_access` is called with the class of the cached component before `setup()` is called on
     anything in the tree. It should raise an exception to prevent the component from being used.
+
+    Returns `None` if there is a `component_name` and the cached component has a different one.
     """
 
     cache = caches[get_cache_alias()]
     cached_component = cache.get(component_cache_key)
+
+    if cached_component and component_name is not None and cached_component.component_name != component_name:
+        return None
 
     if cached_component:
         if check_access is not None:
