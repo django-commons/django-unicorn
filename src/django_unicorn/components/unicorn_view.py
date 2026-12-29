@@ -1,3 +1,4 @@
+import copy
 import importlib
 import inspect
 import json
@@ -335,9 +336,40 @@ class Component(TemplateView):
         a component UnicornView for methods and properties multiple times.
         """
         self._attribute_names_cache = self._attribute_names()
+        self._copy_class_attributes()
         self._set_hook_methods_cache()
         self._methods_cache = self._methods()
         self._set_resettable_attributes_cache()
+
+    @timed
+    def _copy_class_attributes(self) -> None:
+        """
+        Copies attributes defined on the class, e.g. `author = Author()`, to the instance. Otherwise, changing
+        them would change the value for every user.
+        """
+
+        # The client can't change excluded attributes, and they might not be pickleable once they are on the instance
+        javascript_exclude = self._get_javascript_exclude()
+
+        for name in self._attribute_names_cache:
+            if name in vars(self) or name in javascript_exclude:
+                continue
+
+            value = inspect.getattr_static(type(self), name, None)
+
+            # Skip descriptors (e.g. properties), and forms because they are not data
+            if hasattr(type(value), "__get__") or isinstance(value, BaseForm):
+                continue
+
+            try:
+                copied_value = copy.deepcopy(value)
+            except Exception as e:
+                logger.warning(f"Copying '{name}' failed, so it is shared by every instance of the component: {e}")
+                continue
+
+            # Immutable values are not copied
+            if copied_value is not value:
+                setattr(self, name, copied_value)
 
     @timed
     def reset(self):

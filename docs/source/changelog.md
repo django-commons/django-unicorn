@@ -7,6 +7,7 @@
 - The `id` argument of the `unicorn` template tag no longer replaces the component's id. Components with the same `id` shared their cached state, even for different users or components.
 - Do not store the parent or key of a component on the compiled template, which is shared between requests.
 - Copy parsed action arguments, e.g. `filters={}`, so that changing them does not change them for later requests.
+- Copy values defined on the component class, e.g. `author = Author()`, for each instance so they are not shared between users.
 
 **Removed**
 - Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.
