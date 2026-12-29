@@ -476,6 +476,31 @@ class HelloStateView(UnicornView):
         javascript_exclude = ("all_states", )
 ```
 
+### javascript_writable
+
+Most fields of a [Django model](django-models.md) can be changed from the browser. Primary keys and many-to-many fields can't be, because changing a many-to-many field immediately saves it to the database, and changing the primary key means that a different row gets saved. To allow it, add the name of the field to the `Meta` class's `javascript_writable` tuple.
+
+```python
+# author.py
+from django_unicorn.components import UnicornView
+from books.models import Author
+
+class AuthorView(UnicornView):
+    author: Author = None
+
+    def mount(self):
+        self.author = Author.objects.first()
+
+    class Meta:
+        javascript_writable = ("author.books", )
+```
+
+Leave out the index for models in a `QuerySet` or list, e.g. `"authors.books"` for `unicorn:model="authors.0.books"`.
+
+```{warning}
+Anyone who can use the component can then change the field to any value. Never add fields that control permissions, e.g. the `groups` of a user. Another option is to use an action method that checks the user and the values before saving them.
+```
+
 ### safe
 
 By default, `unicorn` HTML encodes updated field values to prevent XSS attacks. You need to explicitly opt-in to allow a field to be returned without being encoded by adding it to the `Meta` class's `safe` tuple.

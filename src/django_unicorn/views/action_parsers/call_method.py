@@ -97,7 +97,8 @@ def handle(component_request: ComponentRequest, component: UnicornView, payload:
             property_name,
             property_value,
         ) in component_request.data.items():
-            set_property_from_data(component, property_name, property_value)
+            # The data can be stale, and many-to-many fields would be immediately saved
+            set_property_from_data(component, property_name, property_value, ignore_m2m=True)
         component.hydrate()
 
         is_refresh_called = True

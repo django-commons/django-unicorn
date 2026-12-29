@@ -9,6 +9,18 @@
 - Copy parsed action arguments, e.g. `filters={}`, so that changing them does not change them for later requests.
 - Copy values defined on the component class, e.g. `author = Author()`, for each instance so they are not shared between users.
 - Check authentication for the parent component when a child calls `$parent`. A public child could be used to call methods of a parent that requires a login.
+- Do not let the browser change primary keys or many-to-many fields of a model, unless they are in the new [`Meta.javascript_writable`](views.md#javascript_writable). Many-to-many fields are saved immediately, so a public `user` property could be used to add the user to a group.
+- Models and `QuerySet`s can no longer be replaced with a dictionary or list from the browser.
+- `$refresh` no longer saves many-to-many fields.
+
+```{warning}
+Upgrading changes a few behaviours that an application may rely on:
+
+- `unicorn:model` on a many-to-many field or primary key needs the name of the field in `Meta.javascript_writable`.
+- The `id` argument of the `unicorn` template tag is no longer used as the `unicorn:id` of the element.
+- `as_view(component_id=...)` is ignored because it would be the same for every visitor.
+- Lists, dictionaries and objects defined on the component class are copied for each instance. Changing them on `self` no longer changes the class.
+```
 
 **Removed**
 - Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.

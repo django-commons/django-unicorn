@@ -8,13 +8,16 @@ model managers, or `Model._meta`) can lead to objects that are shared by the who
 
 from collections.abc import Mapping
 from dataclasses import is_dataclass
-from typing import Any
+from types import UnionType
+from typing import Any, Union, get_args, get_origin
 
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Model, QuerySet
 
 from django_unicorn.components.fields import UnicornField
 from django_unicorn.errors import UnicornViewError
+from django_unicorn.typer import get_type_hints
+from django_unicorn.typing import QuerySetType
 
 try:
     from pydantic import BaseModel as PydanticBaseModel
@@ -162,3 +165,157 @@ def is_javascript_excluded(component: Any, property_name: str, value: Any) -> bo
                 return True
 
     return False
+
+
+def _find_model_field(model: Model, name: str) -> Any:
+    """
+    Gets the model field, or relation, that is changed when `name` is set on `model`.
+    """
+
+    if name == "pk":
+        return model._meta.pk
+
+    for field in model._meta.get_fields():
+        if field.auto_created and not field.concrete:
+            # Reverse relations, e.g. `book_set`
+            if name == field.get_accessor_name():  # type: ignore
+                return field
+        elif name in (field.name, getattr(field, "attname", None)):
+            return field
+
+    return None
+
+
+def _is_restricted_field(model: Model, name: str) -> bool:
+    """
+    Whether changing the field does more than change a value on the model.
+
+    Changing many-to-many fields immediately writes to the database, and changing the primary key means that
+    another row gets written.
+    """
+
+    field = _find_model_field(model, name)
+
+    if field is None:
+        return False
+
+    # `pk_fields` has every field of a composite primary key
+    primary_keys = getattr(model._meta, "pk_fields", None) or [model._meta.pk]
+
+    return bool(
+        field.many_to_many
+        or not getattr(field, "concrete", False)
+        or getattr(field, "primary_key", False)
+        or field in primary_keys
+    )
+
+
+def _is_same_property(obj: Any, name: str, other_name: str) -> bool:
+    if name == other_name:
+        return True
+
+    if not isinstance(obj, Model):
+        return False
+
+    field = _find_model_field(obj, name)
+
+    return field is not None and field == _find_model_field(obj, other_name)
+
+
+def _holds_model(obj: Any) -> bool:
+    """
+    Whether `obj` is a model or `QuerySet`, or a field with one of them.
+    """
+
+    if isinstance(obj, UnicornField):
+        return any(_holds_model(value) for value in vars(obj).values())
+
+    return isinstance(obj, Model | QuerySet)
+
+
+def _type_hint_holds_model(obj: Any, name: str) -> bool:
+    """
+    Same as `_holds_model`, but for a property that might not be set yet.
+    """
+
+    if isinstance(obj, Mapping | list | tuple | Model | QuerySet):
+        return False
+
+    type_hint = get_type_hints(obj).get(name)
+    type_hints = get_args(type_hint) if get_origin(type_hint) in (Union, UnionType) else (type_hint,)
+
+    for _type_hint in type_hints:
+        if get_origin(_type_hint) is QuerySetType:
+            return True
+
+        if isinstance(_type_hint, type):
+            if issubclass(_type_hint, Model):
+                return True
+
+            if issubclass(_type_hint, UnicornField):
+                try:
+                    return _holds_model(_type_hint())
+                except TypeError:
+                    # Can't be created without arguments, so it won't get created from the data either
+                    pass
+
+    return False
+
+
+def _is_unsafe_replacement(obj: Any, name: str, value: Any) -> bool:
+    """
+    Whether `value` would replace a model, or `QuerySet`, with plain data. The data could be changed without any
+    restrictions, and is used to create the model again for `$refresh`.
+    """
+
+    if isinstance(value, list | tuple):
+        # Allow a `QuerySet` to be emptied
+        if not value or all(isinstance(item, Model) for item in value):
+            return False
+    elif not isinstance(value, dict):
+        return False
+
+    if isinstance(obj, Model):
+        # Lists are only for many-to-many fields
+        return isinstance(value, dict) and getattr(_find_model_field(obj, name), "is_relation", False)
+
+    return _holds_model(_peek(obj, name)) or _type_hint_holds_model(obj, name)
+
+
+def check_property_writable(component: Any, property_name: str, value: Any) -> None:
+    """
+    Raises a `UnicornViewError` if the client is not allowed to set `property_name` to `value`.
+
+    Primary keys and many-to-many fields need to be in `Meta.javascript_writable`.
+    """
+
+    *parent_names, name = property_name.split(".")
+    obj = component
+    parent = None
+    path = []
+
+    for parent_name in parent_names:
+        # Indexes are not part of the names in `Meta.javascript_writable`
+        if not isinstance(obj, QuerySet | list | tuple):
+            path.append(parent_name)
+
+        check_property_access(obj, parent_name, property_name)
+        parent, obj = obj, _peek(obj, parent_name)
+
+    if _is_unsafe_replacement(obj, name, value):
+        raise UnicornViewError(f"'{property_name}' can not be replaced")
+
+    is_restricted = isinstance(obj, Model) and _is_restricted_field(obj, name)
+
+    if isinstance(parent, QuerySet) and isinstance(obj, Mapping):
+        # Rows from `QuerySet.values()` are dictionaries, but they also get turned into models
+        is_restricted = name in ("pk", parent.model._meta.pk.name)
+
+    if is_restricted:
+        for writable in component._get_javascript_writable():
+            *writable_path, writable_name = writable.split(".")
+
+            if writable_path == path and _is_same_property(obj, name, writable_name):
+                return
+
+        raise UnicornViewError(f"'{property_name}' needs to be in `Meta.javascript_writable` to be changed")

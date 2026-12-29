@@ -584,6 +584,18 @@ class Component(TemplateView):
 
         return cast(Sequence[str], javascript_exclude)
 
+    def _get_javascript_writable(self) -> Sequence[str]:
+        """
+        Get the names of primary keys and many-to-many fields which clients are allowed to change.
+        """
+
+        javascript_writable = getattr(getattr(self, "Meta", None), "javascript_writable", ())
+
+        if not is_non_string_sequence(javascript_writable):
+            raise AssertionError("Meta.javascript_writable should be a list, tuple, or set")
+
+        return cast(Sequence[str], javascript_writable)
+
     @timed
     def get_frontend_context_variables(self) -> str:
         """
