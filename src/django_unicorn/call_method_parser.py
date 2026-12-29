@@ -1,4 +1,5 @@
 import ast
+import copy
 import logging
 from collections.abc import Mapping
 from functools import lru_cache
@@ -67,7 +68,6 @@ def _cast_value(value):
     return value
 
 
-@lru_cache(maxsize=128, typed=True)
 def eval_value(value):
     """
     Uses `ast.literal_eval` to parse strings into an appropriate Python primitive.
@@ -84,7 +84,6 @@ def eval_value(value):
     return value
 
 
-@lru_cache(maxsize=128, typed=True)
 def parse_kwarg(kwarg: str, *, raise_if_unparseable=False) -> dict[str, Any]:
     """
     Parses a potential kwarg as a string into a dictionary.
@@ -100,6 +99,12 @@ def parse_kwarg(kwarg: str, *, raise_if_unparseable=False) -> dict[str, Any]:
         Dictionary of key-value pairs.
     """
 
+    # Copy because the values can be mutable and the cache is shared by every request
+    return copy.deepcopy(_parse_kwarg(kwarg, raise_if_unparseable=raise_if_unparseable))
+
+
+@lru_cache(maxsize=128, typed=True)
+def _parse_kwarg(kwarg: str, *, raise_if_unparseable: bool) -> dict[str, Any]:
     try:
         tree = ast.parse(kwarg, "eval")
 
@@ -126,7 +131,6 @@ def parse_kwarg(kwarg: str, *, raise_if_unparseable=False) -> dict[str, Any]:
         raise InvalidKwargError(f"'{kwarg}' could not be parsed") from e
 
 
-@lru_cache(maxsize=128, typed=True)
 def parse_call_method_name(
     call_method_name: str,
 ) -> tuple[str, tuple[Any, ...], Mapping[str, Any]]:
@@ -142,6 +146,14 @@ def parse_call_method_name(
         Tuple of method_name, a list of arguments and a dict of keyword arguments
     """
 
+    # Copy because the arguments can be mutable and the cache is shared by every request
+    method_name, args, kwargs = copy.deepcopy(_parse_call_method_name(call_method_name))
+
+    return method_name, args, MappingProxyType(kwargs)
+
+
+@lru_cache(maxsize=128, typed=True)
+def _parse_call_method_name(call_method_name: str) -> tuple[str, tuple[Any, ...], dict[str, Any]]:
     is_special_method = False
     args: list[Any] = []
     kwargs: dict[str, Any] = {}
@@ -165,5 +177,4 @@ def parse_call_method_name(
     if is_special_method:
         method_name = f"${method_name}"
 
-    # conversion to immutable types - tuple and MappingProxyType
-    return method_name, tuple(args), MappingProxyType(kwargs)
+    return method_name, tuple(args), kwargs

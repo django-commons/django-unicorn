@@ -1,3 +1,5 @@
+import copy
+
 import shortuuid
 from django import template
 from django.conf import settings
@@ -96,7 +98,8 @@ class UnicornNode(template.Node):
             resolved_arg = template.Variable(value).resolve(context)
             resolved_args.append(resolved_arg)
 
-        resolved_kwargs = self.kwargs.copy()
+        # The values can be mutable, and compiled templates are shared between requests
+        resolved_kwargs = copy.deepcopy(self.kwargs)
 
         for key, value in self.unparseable_kwargs.items():
             try:
