@@ -28,7 +28,7 @@ Specify the modules to look for components. Defaults to `["unicorn",]`.
 
 ## CACHE_ALIAS
 
-The alias of the Django cache where components are stored between requests. Defaults to `"default"`.
+The alias of the [cache](caching.md) where components are stored between requests. It should be shared between processes in production. Defaults to `"default"`.
 
 ## MINIFY_HTML
 

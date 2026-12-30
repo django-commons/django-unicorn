@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+**Features**
+- Add the `django_unicorn.W001` system check, which warns when the cache that stores components is not shared between processes. It only runs with `check --deploy`. A deployment that uses `--fail-level WARNING` needs a shared cache, or `django_unicorn.W001` in `SILENCED_SYSTEM_CHECKS` if there is only one process [#844](https://github.com/adamghill/django-unicorn/pull/844).
+
+**Documentation**
+- Explain how components are [cached](caching.md), how to set up a shared cache without Redis, and how to increase the timeout [#844](https://github.com/adamghill/django-unicorn/pull/844).
+
 ## 0.69.0
 
 This is a security release. It keeps component state separate between users and restricts which model fields the browser can change. Upgrading is strongly recommended for all installations.
