@@ -190,3 +190,44 @@ For child components, `unicorn:id` is automatically created from the parent's `u
 ```
 
 ````
+
+## Sharing a query between children
+
+Each component runs its own queries. If every row needs the same data, e.g. the options of a `select`, a `QuerySet` on the row component runs one query for each row. Define it on the parent instead, so that the query only runs once.
+
+```python
+# table.py
+from book.models import Author, Book
+from django_unicorn.components import UnicornView
+
+class TableView(UnicornView):
+    books = Book.objects.none()
+    authors = Author.objects.all()
+
+    class Meta:
+        javascript_exclude = ("authors",)
+
+    ...
+```
+
+```python
+# row.py
+from django_unicorn.components import UnicornView
+
+class RowView(UnicornView):
+    book = None
+
+    def authors(self):
+        return self.parent.authors
+
+    ...
+```
+
+```html
+<!-- row.html -->
+{% for author in authors %}
+<option value="{{ author.pk }}">{{ author.name }}</option>
+{% endfor %}
+```
+
+The query runs again for the next request that uses `authors`. Updating a child does not run the queries of its parent, unless the parent is also rendered or the child uses the data.
