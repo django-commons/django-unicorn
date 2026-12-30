@@ -3,7 +3,7 @@ import pickle
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
     from django_unicorn.components.unicorn_view import UnicornView
@@ -36,6 +36,70 @@ class PointerUnicornView:
         self.children = []
 
 
+def _get_children(component: "UnicornView") -> "list[UnicornView | PointerUnicornView]":
+    """
+    Get the children without loading the ones that are only a pointer, which `component.children` would do.
+    """
+
+    return vars(component).setdefault("children", [])
+
+
+def get_loaded_children(component: "UnicornView") -> "list[UnicornView]":
+    """
+    Get the children that do not have to be loaded from the cache.
+    """
+
+    return [child for child in _get_children(component) if not isinstance(child, PointerUnicornView)]
+
+
+def add_child(parent: "UnicornView", child: "UnicornView") -> None:
+    """
+    Add a child to its parent, in the place of the pointer to it if there is one.
+    """
+
+    children = _get_children(parent)
+
+    for index, existing in enumerate(children):
+        if isinstance(existing, PointerUnicornView) and existing.component_cache_key == child.component_cache_key:
+            children[index] = child
+            return
+
+    if child not in children:
+        children.append(child)
+
+
+def load_children(component: "UnicornView") -> "list[UnicornView]":
+    """
+    Get all of the children, and load the ones that are only a pointer from the cache.
+    """
+
+    children = _get_children(component)
+    keys = [child.component_cache_key for child in children if isinstance(child, PointerUnicornView)]
+
+    if keys:
+        cached_children = caches[get_cache_alias()].get_many(keys)
+        loaded_children = []
+
+        for child in children:
+            if isinstance(child, PointerUnicornView):
+                cached_child = cached_children.get(child.component_cache_key)
+
+                if cached_child is None:
+                    # Will be created again if it is still in the template
+                    continue
+
+                cached_child.parent = component
+                _prepare_restored(cached_child, component.request)
+                loaded_children.append(cached_child)
+            else:
+                loaded_children.append(child)
+
+        # Keep the same list because it could already be referenced
+        children[:] = loaded_children
+
+    return cast("list[UnicornView]", children)
+
+
 class CacheableComponent:
     """
     Updates a component into something that is cacheable/pickleable. Also set pointers to parents/children.
@@ -43,6 +107,7 @@ class CacheableComponent:
     on exit.
 
     Only includes the component itself, instead of all of its parents and children, when `full_tree` is `False`.
+    Children that were never loaded from the cache are not included because they can't have changed.
     """
 
     def __init__(self, component: "UnicornView", *, full_tree: bool = True):
@@ -84,12 +149,14 @@ class CacheableComponent:
                     form_attributes[attr_name] = attr_val
                     setattr(component, attr_name, None)
 
+            children = _get_children(component)
+
             self._state[component.component_id] = (
                 component,
                 request,
                 extra_context,
                 component.parent,
-                component.children.copy(),
+                children.copy(),
                 template_name,
                 form_attributes,
             )
@@ -100,11 +167,14 @@ class CacheableComponent:
 
                 component.parent = PointerUnicornView(component.parent.component_cache_key)
 
-            for index, child in enumerate(component.children):
+            for index, child in enumerate(children):
+                if isinstance(child, PointerUnicornView):
+                    continue
+
                 if self.full_tree:
                     components.append(child)
 
-                component.children[index] = PointerUnicornView(child.component_cache_key)
+                children[index] = PointerUnicornView(child.component_cache_key)
 
         # Verify all components can be pickled. If any fail, we MUST restore state
         # before raising the exception, otherwise parent/children will be left as
@@ -155,9 +225,28 @@ def _get_root(component: "UnicornView") -> "UnicornView":
     return component
 
 
+def _get_loaded_tree(root: "UnicornView") -> "dict[str, UnicornView]":
+    """
+    Get the components by id, without the ones that were never loaded from the cache.
+    """
+
+    tree = {}
+    to_traverse = [root]
+
+    while to_traverse:
+        current = to_traverse.pop()
+
+        if current.component_id not in tree:
+            tree[current.component_id] = current
+            to_traverse.extend(get_loaded_children(current))
+
+    return tree
+
+
 def cache_full_tree(component: "UnicornView", *, exclude: "frozenset[str] | set[str]" = frozenset()):
     """
-    Caches a component with all of its parents and children, except for the component ids in `exclude`.
+    Caches a component with all of its parents and children, except for the component ids in `exclude` and
+    children that were never loaded from the cache.
     """
 
     cache = caches[get_cache_alias()]
@@ -221,21 +310,29 @@ def _get_replaced_ids(root: "UnicornView", rendered_components: "list[UnicornVie
     the cache is newer than the component in the tree.
     """
 
-    tree = {}
-    to_traverse = [root]
-
-    while to_traverse:
-        current = to_traverse.pop()
-
-        if current.component_id not in tree:
-            tree[current.component_id] = current
-            to_traverse.extend(current.children)
+    tree = _get_loaded_tree(root)
 
     return {
         component.component_id
         for component in rendered_components
         if tree.get(component.component_id, component) is not component
     }
+
+
+def _prepare_restored(component: "UnicornView", request: HttpRequest | None) -> None:
+    """
+    Make a component that comes from the cache usable again.
+    """
+
+    if request:
+        component.setup(request)
+
+    if component.template_name is None:
+        # A `Template` is removed before the component is cached because it can't be pickled
+        component._set_default_template_name()
+
+    component._validate_called = False
+    component.calls = []
 
 
 def restore_from_cache(
@@ -246,15 +343,15 @@ def restore_from_cache(
     parent: "UnicornView | None" = None,
 ) -> "UnicornView | None":
     """
-    Gets a cached unicorn view by key, restoring and getting cached parents and children
-    and setting the request.
+    Gets a cached unicorn view by key with its parents, and sets the request. Other components in the tree are
+    loaded when `children` is used.
 
     `check_access` is called with the class of the cached component before `setup()` is called on
     anything in the tree. It should raise an exception to prevent the component from being used.
 
     Returns `None` if there is a `component_name` and the cached component has a different one.
 
-    When there already is a `parent`, only the component and its children are restored.
+    When there already is a `parent`, only the component is restored.
 
     Returns `None` if the component, or one of its parents, is not in the cache.
     """
@@ -262,57 +359,35 @@ def restore_from_cache(
     cache = caches[get_cache_alias()]
     cached_component = cache.get(component_cache_key)
 
-    if cached_component and component_name is not None and cached_component.component_name != component_name:
+    if not cached_component:
         return None
 
-    if cached_component:
-        if check_access is not None:
-            check_access(type(cached_component))
+    if component_name is not None and cached_component.component_name != component_name:
+        return None
 
-        roots = {}
-        root: UnicornView = cached_component
-        roots[root.component_cache_key] = root
+    if check_access is not None:
+        check_access(type(cached_component))
 
-        if parent is not None:
-            root.parent = parent
-        else:
-            while root.parent:
-                root = cache.get(root.parent.component_cache_key)
+    if parent is not None:
+        cached_component.parent = parent
+        _prepare_restored(cached_component, request)
 
-                if root is None:
-                    return None
+        return cached_component
 
-                roots[root.component_cache_key] = root
+    components: list[UnicornView] = [cached_component]
 
-        to_traverse: list[UnicornView] = []
-        to_traverse.append(root)
+    while pointer := components[-1].parent:
+        cached_parent = cache.get(pointer.component_cache_key)
 
-        while to_traverse:
-            current = to_traverse.pop()
-            if request:
-                current.setup(request)
+        if cached_parent is None:
+            return None
 
-            if current.template_name is None:
-                # A `Template` is removed before the component is cached because it can't be pickled
-                current._set_default_template_name()
+        components[-1].parent = cached_parent
+        add_child(cached_parent, components[-1])
+        components.append(cached_parent)
 
-            current._validate_called = False
-            current.calls = []
-
-            children = []
-
-            for child in current.children:
-                key = child.component_cache_key
-                cached_child = roots.pop(key, None) or cache.get(key)
-
-                if cached_child is None:
-                    # Will be created again if it is still in the template
-                    continue
-
-                cached_child.parent = current
-                children.append(cached_child)
-                to_traverse.append(cached_child)
-
-            current.children = children
+    # Start with the root
+    for component in reversed(components):
+        _prepare_restored(component, request)
 
     return cached_component

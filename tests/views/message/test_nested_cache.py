@@ -5,9 +5,15 @@ Nested components should be cached once per render, instead of the whole tree fo
 import pytest
 from django.core.cache import cache
 from django.core.cache.backends.locmem import LocMemCache
+from django.test import RequestFactory
 from tests.views.message.utils import post_and_get_response
 
-from django_unicorn.cacher import _rendered_components, restore_from_cache
+from django_unicorn.cacher import (
+    PointerUnicornView,
+    _rendered_components,
+    get_loaded_children,
+    restore_from_cache,
+)
 from django_unicorn.components import UnicornView, unicorn_view
 
 MODULE = "tests.views.message.test_nested_cache"
@@ -36,6 +42,18 @@ class RowView(UnicornView):
     def rename(self):
         self.parent.label = "after"
         self.parent.force_render = True
+
+    def renumber(self):
+        self.number = 100
+
+    def renumber_all(self):
+        for row in self.parent.children:
+            row.number += 100
+
+    def change_in_other_request(self, component_cache_key):
+        sibling = cache.get(component_cache_key)
+        sibling.number = 200
+        cache.set(sibling.component_cache_key, sibling)
 
 
 class CellView(UnicornView):
@@ -213,3 +231,114 @@ def test_error_does_not_affect_next_render():
     table = _render("TableView", component_id="after-error")
 
     assert len(_restore(table).children) == 2
+
+
+def test_child_update_does_not_depend_on_number_of_siblings(client, cache_calls):
+    totals = []
+
+    for size in (10, 40):
+        _forget()
+        table = _render("TableView", size=size)
+
+        cache_calls.update(get=0, set=0)
+        assert "error" not in _call(client, table.children[0], "renumber", {"number": 0, "label": "before"})
+        totals.append(dict(cache_calls))
+
+    assert totals[0] == totals[1]
+    assert totals[0]["get"] <= 3
+
+
+def test_siblings_are_loaded_when_children_is_used():
+    table = _render("TableView", size=3)
+    request = RequestFactory().get("/")
+
+    row = restore_from_cache(table.children[1].component_cache_key, request)
+
+    assert get_loaded_children(row.parent) == [row]
+    assert get_loaded_children(row) == []
+
+    children = row.parent.children
+
+    assert [child.number for child in children] == [0, 1, 2]
+    assert children[1] is row
+    assert all(child.parent is row.parent for child in children)
+    assert all(child.request is request for child in children)
+    # Only loaded once
+    assert row.parent.children is children
+    assert row.parent.children[0] is children[0]
+
+
+def test_new_child_does_not_load_siblings():
+    table = _restore(_render("TableView"))
+
+    row = RowView(component_id="new", component_name=f"{MODULE}.RowView", parent=table)
+
+    assert get_loaded_children(table) == [row]
+    assert len(table.children) == 3
+
+
+def test_methods_does_not_load_children():
+    """
+    The members of a component are inspected to find its methods.
+    """
+
+    table = _restore(_render("TableView"))
+    table.get_context_data()
+
+    assert get_loaded_children(table) == []
+
+
+def test_sibling_changes_are_cached(client):
+    table = _render("TableView")
+
+    _call(client, table.children[0], "renumber_all", {"number": 0, "label": "before"})
+
+    assert [row.number for row in _restore(table).children] == [100, 101]
+
+
+def test_child_update_keeps_siblings_in_the_tree(client):
+    table = _render("TableView", size=3)
+
+    _call(client, table.children[1], "renumber", {"number": 1, "label": "before"})
+
+    assert [row.number for row in _restore(table).children] == [0, 100, 2]
+
+
+def test_child_update_does_not_overwrite_sibling(client):
+    """
+    A sibling that is changed by another request at the same time keeps its change.
+    """
+
+    table = _render("TableView")
+
+    method_name = f"change_in_other_request('{table.children[1].component_cache_key}')"
+
+    response = _call(client, table.children[0], method_name, {"number": 0, "label": "before"})
+
+    assert "error" not in response
+
+    assert [row.number for row in _restore(table).children] == [0, 200]
+
+
+def test_child_missing_from_parent_is_added():
+    table = _render("TableView")
+    cached_table = cache.get(table.component_cache_key)
+    cached_table.children = []
+    cache.set(table.component_cache_key, cached_table)
+
+    row = _restore(table.children[0])
+
+    assert row.parent.component_id == table.component_id
+    assert row.parent.children == [row]
+
+
+def test_component_cached_by_previous_version():
+    """
+    `children` was a regular attribute before.
+    """
+
+    table = _render("TableView")
+    cached_table = cache.get(table.component_cache_key)
+
+    assert all(isinstance(child, PointerUnicornView) for child in vars(cached_table)["children"])
+    assert "_children" not in vars(cached_table)

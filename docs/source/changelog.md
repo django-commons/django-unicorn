@@ -5,6 +5,13 @@
 **Features**
 - Add the `django_unicorn.W001` system check, which warns when the cache that stores components is not shared between processes. It only runs with `check --deploy`. A deployment that uses `--fail-level WARNING` needs a shared cache, or `django_unicorn.W001` in `SILENCED_SYSTEM_CHECKS` if there is only one process [#844](https://github.com/adamghill/django-unicorn/pull/844).
 
+**Performance**
+- Updating a nested component only loads and saves the component and its parents. Siblings are loaded from the cache when `children` is used.
+
+```{warning}
+Updating a nested component no longer restarts the cache timeout of its siblings, so a component that is not used can expire while another one on the same page is. Set the [`TIMEOUT`](caching.md) of the cache to at least as long as a page is expected to stay open; the default of Django is 5 minutes.
+```
+
 **Documentation**
 - Explain how components are [cached](caching.md), how to set up a shared cache without Redis, and how to increase the timeout [#844](https://github.com/adamghill/django-unicorn/pull/844).
 
