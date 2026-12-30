@@ -10,6 +10,7 @@ from lxml import html
 
 from django_unicorn.components import UnicornView, unicorn_view
 from django_unicorn.decorators import timed
+from django_unicorn.errors import MissingComponentElementError
 from django_unicorn.serializer import _get_many_to_many_field_related_names, dumps
 from example.coffee.models import Flavor
 from tests.views.message.utils import post_and_get_response
@@ -118,3 +119,19 @@ def test_timed_logs_when_debug_is_enabled(settings, caplog):
 
     assert len(caplog.messages) == 1
     assert caplog.messages[0].startswith("add((1,), two=3): ")
+
+
+def test_html_that_cannot_be_parsed_is_only_tried_once(monkeypatch):
+    calls = []
+
+    def fragments_fromstring(content):
+        calls.append(content)
+        raise ValueError("bad html")
+
+    monkeypatch.setattr(html, "fragments_fromstring", fragments_fromstring)
+    component = RequestCostView(component_name="test", component_id="test_cannot_be_parsed")
+
+    with pytest.raises(MissingComponentElementError, match="Failed to parse component HTML: bad html"):
+        component.render()
+
+    assert len(calls) == 1

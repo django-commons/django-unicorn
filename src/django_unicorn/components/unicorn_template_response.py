@@ -69,7 +69,9 @@ def is_html_well_formed(html_content: str) -> bool:
 def parse_fragments(content: str) -> str | list:
     """
     Parses the content once, so that the result can be used for `assert_has_single_wrapper_element` and
-    `get_root_element`. Content that is a whole page, or can't be parsed, is returned as it is.
+    `get_root_element`. Content that is a whole page is returned as it is.
+
+    Raises `MissingComponentElementError` if the content can't be parsed.
     """
 
     if "<html" in content.lower():
@@ -77,9 +79,8 @@ def parse_fragments(content: str) -> str | list:
 
     try:
         return html.fragments_fromstring(content)
-    except Exception:
-        # `get_root_element` raises a more helpful error
-        return content
+    except Exception as e:
+        raise MissingComponentElementError(f"Failed to parse component HTML: {e}") from e
 
 
 def get_root_element(content: str | list | html.HtmlElement) -> html.HtmlElement:
@@ -98,8 +99,8 @@ def get_root_element(content: str | list | html.HtmlElement) -> html.HtmlElement
         if isinstance(content, str) and "<html" in content.lower():
             root_element = html.fromstring(content)
         else:
-            # lxml.html.fragments_fromstring returns a list of elements/strings
-            fragments = html.fragments_fromstring(content) if isinstance(content, str) else content
+            # The fragments are a list of elements/strings
+            fragments = parse_fragments(content) if isinstance(content, str) else content
             elements = [f for f in fragments if isinstance(f, html.HtmlElement) and f.tag != "script"]
 
             if not elements:
