@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**Fixes**
+- Copy lists, dictionaries, sets, models and other data objects defined on the component class for each instance when they are in `Meta.exclude` or `Meta.javascript_exclude`. They were still shared, so a change for one visitor was visible to every other visitor.
+
+```{warning}
+An application that uses an excluded list, dictionary or set on the component class to share values between visitors on purpose needs to move it to the module instead.
+```
+
 ## 0.70.0
 
 **Features**

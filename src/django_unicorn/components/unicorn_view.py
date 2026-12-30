@@ -32,6 +32,7 @@ from django_unicorn.errors import (
     ComponentModuleLoadError,
     UnicornCacheError,
 )
+from django_unicorn.property_access import is_data_object
 from django_unicorn.settings import get_setting
 from django_unicorn.signals import (
     component_completed,
@@ -350,11 +351,12 @@ class Component(TemplateView):
         them would change the value for every user.
         """
 
-        # The client can't change excluded attributes, and they might not be pickleable once they are on the instance
-        javascript_exclude = self._get_javascript_exclude()
+        # Attributes in `Meta.exclude` are not in `_attribute_names_cache`
+        exclude = cast(Sequence[str], getattr(getattr(self, "Meta", None), "exclude", ()))
+        excluded_names = {*exclude, *self._get_javascript_exclude()}
 
-        for name in self._attribute_names_cache:
-            if name in vars(self) or name in javascript_exclude:
+        for name in {*self._attribute_names_cache, *exclude}:
+            if name in vars(self):
                 continue
 
             value = inspect.getattr_static(type(self), name, None)
@@ -363,9 +365,23 @@ class Component(TemplateView):
             if hasattr(type(value), "__get__") or isinstance(value, BaseForm):
                 continue
 
+            is_excluded = name in excluded_names
+
+            # Excluded attributes can be anything, e.g. a service that is shared on purpose. A `QuerySet` is not copied
+            # because caching the component would run the query, and it might be excluded because it is large.
+            if is_excluded and not (isinstance(value, dict | list | set) or is_data_object(value)):
+                continue
+
             try:
                 copied_value = copy.deepcopy(value)
+
+                if is_excluded:
+                    # The component can't be cached with a value on the instance that can't be pickled
+                    pickle.dumps(copied_value)
             except Exception as e:
+                if is_excluded:
+                    continue
+
                 logger.warning(f"Copying '{name}' failed, so it is shared by every instance of the component: {e}")
                 continue
 
