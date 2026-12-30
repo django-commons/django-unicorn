@@ -1,4 +1,5 @@
 import hmac
+import inspect
 import logging
 from collections.abc import Callable, Sequence, Set
 from inspect import signature
@@ -88,13 +89,18 @@ def get_method_arguments(func) -> list[str]:
         A list of strings, one for each argument.
     """
 
-    if func in function_signature_cache:
-        return function_signature_cache[func]
+    # Do not use a bound method in the key because the cache would keep its instance alive. Whether the method is bound
+    # is part of the key because the arguments of an unbound method include `self`.
+    is_bound = inspect.ismethod(func)
+    key = (func.__func__ if is_bound else func, is_bound)
 
-    function_signature = signature(func)
-    function_signature_cache[func] = list(function_signature.parameters)
+    if key in function_signature_cache:
+        return function_signature_cache[key]
 
-    return function_signature_cache[func]
+    arguments = list(signature(func).parameters)
+    function_signature_cache[key] = arguments
+
+    return arguments
 
 
 def sanitize_html(html: str) -> SafeText:
