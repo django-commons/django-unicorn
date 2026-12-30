@@ -18,6 +18,23 @@ export function hasValue(obj) {
 }
 
 /**
+ * Checks if a node has any `unicorn:` or `u:` attribute, without creating an `Element` for it.
+ */
+export function hasUnicornAttribute(el) {
+  const attributes = el.attributes || [];
+
+  for (let i = 0; i < attributes.length; i++) {
+    const { name } = attributes[i];
+
+    if (name.startsWith("unicorn:") || name.startsWith("u:")) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Checks if an object is a function.
  */
 export function isFunction(obj) {

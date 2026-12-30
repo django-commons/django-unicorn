@@ -11,6 +11,14 @@ export class Element {
   }
 
   /**
+   * The parent of the element. Only created when it is needed, because creating one for every
+   * ancestor of every element is slow.
+   */
+  get parent() {
+    return this.el.parentElement ? new Element(this.el.parentElement) : null;
+  }
+
+  /**
    * Init the element.
    */
   init() {
@@ -18,11 +26,6 @@ export class Element {
     this.isUnicorn = false;
     this.attributes = [];
     this.value = this.getValue();
-    this.parent = null;
-
-    if (this.el.parentElement) {
-      this.parent = new Element(this.el.parentElement);
-    }
 
     this.model = {};
     this.poll = {};
