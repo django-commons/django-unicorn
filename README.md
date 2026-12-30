@@ -14,8 +14,10 @@
 | example/coffee/apps.py                                               |        3 |        0 |        0 |        0 |    100% |           |
 | example/coffee/models.py                                             |       26 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/\_\_init\_\_.py                                  |        0 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/apps.py                                          |        6 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/cacher.py                                        |      157 |        1 |       68 |        2 |     99% |67, 230-\>227 |
 | src/django\_unicorn/call\_method\_parser.py                          |       94 |        0 |       30 |        1 |     99% |   33-\>51 |
+| src/django\_unicorn/checks.py                                        |       15 |        0 |        2 |        0 |    100% |           |
 | src/django\_unicorn/components/\_\_init\_\_.py                       |        5 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/components/fields.py                             |        3 |        1 |        0 |        0 |     67% |         7 |
 | src/django\_unicorn/components/mixins.py                             |        7 |        1 |        2 |        1 |     78% |        15 |
@@ -85,6 +87,7 @@
 | tests/templatetags/test\_unicorn\_render.py                          |      275 |        0 |        8 |        4 |     99% |52-\>exit, 61-\>exit, 70-\>exit, 79-\>exit |
 | tests/templatetags/test\_unicorn\_scripts.py                         |       30 |        0 |        0 |        0 |    100% |           |
 | tests/test\_cacher.py                                                |      169 |        4 |       10 |        0 |     98% |134, 137, 256, 288 |
+| tests/test\_checks.py                                                |       52 |        0 |        0 |        0 |    100% |           |
 | tests/test\_model\_lifecycle.py                                      |       64 |        0 |        0 |        0 |    100% |           |
 | tests/test\_settings.py                                              |       40 |        0 |        4 |        2 |     95% |50-\>53, 71-\>exit |
 | tests/test\_signals.py                                               |      109 |        0 |        0 |        0 |    100% |           |
@@ -141,7 +144,7 @@
 | tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **8625** |  **410** | **1336** |  **135** | **94%** |           |
+| **TOTAL**                                                            | **8698** |  **410** | **1338** |  **135** | **94%** |           |
 
 
 ## Setup coverage badge
