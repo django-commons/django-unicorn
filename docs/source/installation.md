@@ -5,7 +5,7 @@
 `Unicorn` requires a working Django project. If you don't have one yet, follow the [Getting Started](getting-started.md) guide to create a Django project first.
 
 This tutorial assumes you have:
-- Python 3.8 or greater installed
+- Python 3.11 or greater installed
 - A Django project created and configured
 - Basic familiarity with Django apps, views, and templates
 

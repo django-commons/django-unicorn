@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from django import forms
 from django.contrib import messages
@@ -107,7 +107,7 @@ class FakeValidationComponent(UnicornView):
 
     text = "hello"
     number = ""
-    date_time = datetime(2020, 9, 13, 17, 45, 14, tzinfo=timezone.utc)
+    date_time = datetime(2020, 9, 13, 17, 45, 14, tzinfo=UTC)
     permanent = True
 
     def set_text_no_validation(self):

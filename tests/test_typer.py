@@ -122,7 +122,7 @@ class ExampleClass:
 
 def test_cast_value_model_none():
     example_class = ExampleClass()
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["a_model"]
 
     actual = cast_value(type_hint, None)
@@ -132,7 +132,7 @@ def test_cast_value_model_none():
 
 def test_cast_value_model_dict():
     example_class = ExampleClass()
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["a_model"]
 
     actual = cast_value(type_hint, {"id": 1})
@@ -141,7 +141,7 @@ def test_cast_value_model_dict():
 
 
 def test_cast_value_optional():
-    type_hints = typing_get_type_hints(ExampleClass())
+    type_hints = typing_get_type_hints(ExampleClass)
     type_hint = type_hints["optional_model"]
 
     actual = cast_value(type_hint, None)
@@ -153,7 +153,7 @@ def test_cast_value_model_int():
     example_class = ExampleClass()
     example_class.a_model = Flavor()
 
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["optional_model"]
 
     actual = cast_value(type_hint, 1)
@@ -181,7 +181,7 @@ def test_cast_value_dataclass():
     example_class = AnotherExampleClass()
     test_data = DataClass(name="foo")
     example_class.data = test_data
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["data"]
     actual = cast_value(type_hint, {"name": "foo"})
     assert actual == test_data
@@ -191,7 +191,7 @@ def test_cast_value_pydantic():
     example_class = AnotherExampleClass()
     test_data = PydanticBaseModel(name="foo")
     example_class.pydantic_data = test_data
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["pydantic_data"]
     actual = cast_value(type_hint, {"name": "foo"})
     assert actual == test_data
@@ -201,7 +201,7 @@ def test_cast_value_list_dataclass():
     example_class = AnotherExampleClass()
     test_data = DataClass(name="foo")
     example_class.list_data = [test_data]
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["list_data"]
     actual = cast_value(type_hint, [{"name": "foo"}])
     assert actual == [test_data]
@@ -211,7 +211,7 @@ def test_cast_value_list_pydantic():
     example_class = AnotherExampleClass()
     test_data = PydanticBaseModel(name="foo")
     example_class.pydantic_list_data = [test_data]
-    type_hints = typing_get_type_hints(example_class)
+    type_hints = typing_get_type_hints(type(example_class))
     type_hint = type_hints["pydantic_list_data"]
     actual = cast_value(type_hint, [{"name": "foo"}])
     assert actual == [test_data]

@@ -41,13 +41,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
-        django-version: ["5.2", "6.0"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+        django-version: ["5.2", "6.0", "6.1"]
         exclude:
-          - python-version: "3.10"
-            django-version: "6.0"
           - python-version: "3.11"
             django-version: "6.0"
+          - python-version: "3.11"
+            django-version: "6.1"
 
     steps:
       - uses: actions/checkout@v3
@@ -68,14 +68,15 @@ jobs:
       - name: Install dependencies
         run: |
           uv sync --all-extras --dev
-          uv pip install django==${{ matrix.django-version }}
+          uv pip install "django==${{ matrix.django-version }}.*"
 
+      # `--no-sync` because `uv run` would replace the version of Django with the locked one
       - name: Fast tests
-        run: uv run pytest -m 'not slow and not playwright'
+        run: uv run --no-sync pytest -m 'not slow and not playwright'
 
       - name: Slow tests
         # Exit code 5 means that there are no slow tests
-        run: uv run pytest -m 'slow' || [ $? -eq 5 ]
+        run: uv run --no-sync pytest -m 'slow' || [ $? -eq 5 ]
 
   e2e:
     # The locked version of Playwright does not support Ubuntu 26.04, which is `ubuntu-latest`
