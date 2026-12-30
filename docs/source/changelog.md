@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.70.0
 
 **Features**
 - Add the `django_unicorn.W001` system check, which warns when the cache that stores components is not shared between processes. It only runs with `check --deploy`. A deployment that uses `--fail-level WARNING` needs a shared cache, or `django_unicorn.W001` in `SILENCED_SYSTEM_CHECKS` if there is only one process [#844](https://github.com/adamghill/django-unicorn/pull/844).
@@ -8,6 +8,7 @@
 **Fixes**
 - Include the whole page in the first response of a [direct view](direct-view.md). Since 0.64.0 only the element with `unicorn:view` was returned, so the page did not have a `head` or any scripts [#848](https://github.com/adamghill/django-unicorn/pull/848).
 - Call the `updating` and `updated` hooks when a field of a related object that does not exist is changed, e.g. `unicorn:model="model.is_favorite"` in a child component with `model=flavor.favorite`. Since 0.68.0 it raised `is not a valid property name` [#849](https://github.com/adamghill/django-unicorn/pull/849).
+- Do not use instances as keys when caching type hints and method arguments. A model whose primary key changed could break every component in the process with a `KeyError`, and the cache kept components in memory [#840](https://github.com/adamghill/django-unicorn/pull/840) by [Fire162](https://github.com/Fire162).
 
 **Documentation**
 - Explain how components are [cached](caching.md), how to set up a shared cache without Redis, and how to increase the timeout [#844](https://github.com/adamghill/django-unicorn/pull/844).
