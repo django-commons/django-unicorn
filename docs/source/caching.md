@@ -49,6 +49,26 @@ Every interaction with a component reads from and writes to the cache, so [Redis
 
 Django removes a value from the cache after 5 minutes by default, so a component can be gone when someone comes back to a page that they left open. Increase [`TIMEOUT`](https://docs.djangoproject.com/en/stable/ref/settings/#timeout) to at least as long as a page is expected to stay open.
 
+```python
+# settings.py
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+    },
+    "unicorn": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379",
+        "TIMEOUT": 60 * 60 * 24,  # 24 hours in seconds; the default is 300
+    },
+}
+
+UNICORN = {
+    "CACHE_ALIAS": "unicorn",
+}
+```
+
+A separate cache for `Unicorn` keeps the longer timeout from changing how long the rest of the site caches values.
+
 The database, file and local memory caches also only keep 300 values by default. Every component on every open page is one value, so increase [`MAX_ENTRIES`](https://docs.djangoproject.com/en/stable/topics/cache/#cache-arguments) as well.
 
 ```{warning}
