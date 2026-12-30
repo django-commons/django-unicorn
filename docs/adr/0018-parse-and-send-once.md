@@ -1,6 +1,6 @@
 # 0018. Parse a component once, and send its data once
 
-Status: Proposed · 2026-12-30 · relates to [0004](0004-send-html-and-morph-it.md), [0011](0011-few-dependencies-compiled-ones-are-fine.md)
+Status: Proposed · 2026-12-30 · parsing once: Prototype in [#857](https://github.com/django-commons/django-unicorn/pull/857) · relates to [0004](0004-send-html-and-morph-it.md), [0011](0011-few-dependencies-compiled-ones-are-fine.md)
 
 ## Context
 A single component is parsed three times and serialized three times per request. Its data is in the response twice: as JSON

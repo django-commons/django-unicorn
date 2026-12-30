@@ -44,7 +44,7 @@ PRs and issues. Their dates are when the decision was made.
 | 0015 | [The browser can only change properties that are meant to be changed](0015-explicit-writable-properties.md) | Proposed |
 | 0016 | [Restore template arguments from the page, and remove the caches in process memory](0016-remove-the-process-caches.md) | Prototype (removing the caches: Proposed) |
 | 0017 | [Read and write the cache once per request](0017-batch-the-cache.md) | Proposed |
-| 0018 | [Parse a component once, and send its data once](0018-parse-and-send-once.md) | Proposed |
+| 0018 | [Parse a component once, and send its data once](0018-parse-and-send-once.md) | Proposed (parsing once: Prototype) |
 | 0019 | [Let a poll stop before rendering](0019-cheap-polling.md) | Proposed |
 | 0020 | [A test client for applications](0020-public-test-client.md) | Proposed |
 | 0021 | [Load slow components after the page](0021-lazy-components.md) | Proposed |
@@ -56,3 +56,5 @@ PRs and issues. Their dates are when the decision was made.
 | 0027 | [Remove what isn't worth keeping in 1.0](0027-remove-in-1-0.md) | Proposed |
 | 0028 | [An htmx client](0028-htmx-client.md) | Deferred |
 | 0029 | [An async message endpoint](0029-async-views.md) | Deferred |
+| 0030 | [Load many-to-many fields of models together](0030-load-many-to-many-fields-together.md) | Proposed |
+| 0031 | [Validate a form once when the data is restored](0031-validate-a-form-once-when-restoring.md) | Proposed |
