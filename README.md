@@ -20,7 +20,7 @@
 | src/django\_unicorn/components/fields.py                             |        3 |        1 |        0 |        0 |     67% |         7 |
 | src/django\_unicorn/components/mixins.py                             |        7 |        1 |        2 |        1 |     78% |        15 |
 | src/django\_unicorn/components/unicorn\_template\_response.py        |      123 |       10 |       50 |        7 |     90% |76, 91, 95, 122-124, 142, 203, 209, 216-217, 232-\>234, 257-\>260 |
-| src/django\_unicorn/components/unicorn\_view.py                      |      574 |       25 |      250 |       18 |     94% |118-\>121, 275-276, 308, 311-\>exit, 314, 317, 324-\>329, 326-\>325, 331-\>329, 386-387, 510-\>516, 524-\>527, 638-\>637, 685-686, 716, 745-754, 759, 819-\>822, 842-843, 905-\>900, 908-910, 999, 1109, 1136-\>1135 |
+| src/django\_unicorn/components/unicorn\_view.py                      |      574 |       25 |      250 |       17 |     94% |118-\>121, 275-276, 308, 311-\>exit, 314, 317, 324-\>329, 326-\>325, 331-\>329, 386-387, 510-\>516, 524-\>527, 638-\>637, 685-686, 716, 745-754, 759, 819-\>822, 842-843, 905-\>900, 908-910, 999, 1109 |
 | src/django\_unicorn/components/updaters.py                           |       18 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/decorators.py                                    |       25 |        0 |       10 |        1 |     97% |   35-\>38 |
 | src/django\_unicorn/errors.py                                        |       26 |        0 |        0 |        0 |    100% |           |
@@ -38,7 +38,7 @@
 | src/django\_unicorn/views/\_\_init\_\_.py                            |       43 |        3 |        2 |        0 |     93% |      9-12 |
 | src/django\_unicorn/views/action.py                                  |       46 |        6 |        2 |        0 |     88% |22, 34, 47, 54, 61, 75 |
 | src/django\_unicorn/views/action\_parsers/\_\_init\_\_.py            |        0 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/views/action\_parsers/call\_method.py            |      141 |       13 |       64 |        9 |     88% |5-6, 29-34, 44, 53-\>59, 81, 95, 125, 206, 221-\>195, 234-\>195, 257 |
+| src/django\_unicorn/views/action\_parsers/call\_method.py            |      141 |       12 |       64 |        8 |     89% |5-6, 29-34, 44, 53-\>59, 95, 125, 206, 221-\>195, 234-\>195, 257 |
 | src/django\_unicorn/views/action\_parsers/sync\_input.py             |       13 |        0 |        4 |        0 |    100% |           |
 | src/django\_unicorn/views/action\_parsers/utils.py                   |       85 |        0 |       50 |        0 |    100% |           |
 | src/django\_unicorn/views/authentication.py                          |       27 |        3 |       12 |        1 |     90% | 12-14, 24 |
@@ -76,8 +76,8 @@
 | tests/management/commands/\_\_init\_\_.py                            |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/startunicorn/\_\_init\_\_.py               |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/startunicorn/test\_handle.py               |      130 |        0 |        0 |        0 |    100% |           |
-| tests/security/test\_comprehensive\_security.py                      |      107 |        0 |       12 |        0 |    100% |           |
-| tests/security/test\_pickle\_vulnerability.py                        |       33 |       26 |        0 |        0 |     21% |19-42, 46-57, 63-74, 78-88 |
+| tests/security/test\_comprehensive\_security.py                      |      107 |        0 |       10 |        0 |    100% |           |
+| tests/security/test\_pickle\_vulnerability.py                        |       43 |        0 |        0 |        0 |    100% |           |
 | tests/serializer/test\_dumps.py                                      |      340 |        0 |        0 |        0 |    100% |           |
 | tests/serializer/test\_exclude\_field\_attributes.py                 |       24 |        0 |        0 |        0 |    100% |           |
 | tests/serializer/test\_model\_value.py                               |       32 |        0 |        0 |        0 |    100% |           |
@@ -141,7 +141,7 @@
 | tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **8615** |  **437** | **1338** |  **137** | **94%** |           |
+| **TOTAL**                                                            | **8625** |  **410** | **1336** |  **135** | **94%** |           |
 
 
 ## Setup coverage badge
