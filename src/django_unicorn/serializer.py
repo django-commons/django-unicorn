@@ -86,29 +86,25 @@ def _parse_field_values_from_string(model: Model) -> None:
             setattr(model, field.attname, parse_duration(val))
 
 
-def _get_many_to_many_field_related_names(model: Model) -> list[str]:
+@lru_cache(maxsize=128)
+def _get_many_to_many_field_related_names(model_class: type[Model]) -> tuple[str, ...]:
     """
     Get the many-to-many fields for a particular model. Returns either the automatically
     defined field name (i.e. something_set) or the related name.
     """
 
-    # Use this internal method so that the fields can be cached
-    @lru_cache(maxsize=128, typed=True)
-    def _get_many_to_many_field_related_names_from_meta(meta):
-        names = []
+    names = []
 
-        for field in meta.get_fields():
-            if field.is_relation and field.many_to_many:
-                related_name = field.name
+    for field in model_class._meta.get_fields():
+        if field.is_relation and field.many_to_many:
+            related_name = field.name
 
-                if field.auto_created:
-                    related_name = field.related_name or f"{field.name}_set"
+            if field.auto_created:
+                related_name = getattr(field, "related_name", None) or f"{field.name}_set"
 
-                names.append(related_name)
+            names.append(related_name)
 
-        return names
-
-    return _get_many_to_many_field_related_names_from_meta(model._meta)
+    return tuple(names)
 
 
 def _get_m2m_field_serialized(model: Model, field_name) -> list:
@@ -195,7 +191,7 @@ def _get_model_dict(model: Model) -> dict:
         model_json["pk"] = model.pk or model.id  # type: ignore
 
     # Add in m2m fields
-    m2m_field_names = _get_many_to_many_field_related_names(model)
+    m2m_field_names = _get_many_to_many_field_related_names(type(model))
 
     for m2m_field_name in m2m_field_names:
         model_json[m2m_field_name] = _get_m2m_field_serialized(model, m2m_field_name)

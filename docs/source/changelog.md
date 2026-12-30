@@ -16,6 +16,7 @@ An application that uses an excluded list, dictionary or set on the component cl
 
 **Performance**
 - Update the page up to 3 times faster after a response, and initialize components faster. An object was created for every ancestor of every element in a component. Memory that was kept for elements with a `unicorn:key` or `unicorn:model` after every update is also released [#856](https://github.com/adamghill/django-unicorn/pull/856).
+- Spend less time on every request and on creating components, e.g. about 25% less for a small component and 40% less for the first render of 50 child components. `Unicorn` no longer depends on `decorator` [#NUM](https://github.com/adamghill/django-unicorn/pull/NUM).
 
 ## 0.70.0
 

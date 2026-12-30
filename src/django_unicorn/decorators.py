@@ -1,20 +1,32 @@
 import logging
 import time
+from functools import wraps
 
-from decorator import decorator
 from django.conf import settings
 
 
-@decorator
-def timed(func, *args, **kwargs):
+def timed(func):
     """
-    Decorator that prints out the timing of a function.
+    Decorator that logs the timing of a function when `DEBUG` is enabled.
+    """
+
+    # Do not use a library that keeps the signature of the function because it inspects the arguments of every call
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not settings.DEBUG:
+            return func(*args, **kwargs)
+
+        return _log_timing(func, args, kwargs)
+
+    return wrapper
+
+
+def _log_timing(func, args, kwargs):
+    """
+    Calls the function and logs how long it took.
 
     Slightly altered version of https://gist.github.com/bradmontgomery/bd6288f09a24c06746bbe54afe4b8a82.
     """
-    if not settings.DEBUG:
-        return func(*args, **kwargs)
-
     logger = logging.getLogger("profile")
     start = time.time()
     result = func(*args, **kwargs)

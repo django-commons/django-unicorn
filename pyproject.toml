@@ -21,7 +21,6 @@ dependencies = [
     "orjson>=3.6.0",
     "shortuuid>=1.0.1",
     "cachetools>=4.1.1",
-    "decorator>=4.4.2",
 ]
 
 [dependency-groups]
