@@ -143,11 +143,6 @@ LOGGING = {
             "level": "INFO",
             "propagate": False,
         },
-        "profile": {
-            "handlers": ["console"],
-            "level": "INFO",
-            "propagate": False,
-        },
         "django_unicorn": {
             "handlers": ["console"],
             "level": "DEBUG",

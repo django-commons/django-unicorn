@@ -5,7 +5,6 @@ from typing import Any, Union, cast, get_args, get_origin
 from django.db.models import Model
 
 from django_unicorn.components import UnicornField, UnicornView
-from django_unicorn.decorators import timed
 from django_unicorn.property_access import is_component_attribute, is_data_attribute
 from django_unicorn.typer import (
     cast_value,
@@ -23,7 +22,6 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-@timed
 def set_property_from_data(
     component_or_field: UnicornView | UnicornField | Model,
     name: str,
@@ -109,7 +107,6 @@ def set_property_from_data(
             setattr(component_or_field, name, value)
 
 
-@timed
 def _is_component_field_model_or_unicorn_field(
     component_or_field: UnicornView | UnicornField | Model,
     name: str,

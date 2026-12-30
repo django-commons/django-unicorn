@@ -47,7 +47,7 @@ class ComponentRequest:
         if self.data is None:
             raise AssertionError("Missing data")
 
-        self.id = self.body.get("id")
+        self.id: str = self.body.get("id") or ""
         if not self.id:
             raise AssertionError("Missing component id")
 

@@ -2,14 +2,10 @@
 Work that should not be repeated for every request. These count calls because measuring time is not reliable.
 """
 
-import inspect
-import logging
-
 import pytest
 from lxml import html
 
 from django_unicorn.components import UnicornView, unicorn_view
-from django_unicorn.decorators import timed
 from django_unicorn.errors import MissingComponentElementError
 from django_unicorn.serializer import _get_many_to_many_field_related_names, dumps
 from example.coffee.models import Flavor
@@ -85,40 +81,6 @@ def test_many_to_many_fields_are_looked_up_once_for_each_model(db, monkeypatch):
         assert '"taste_set":[]' in dumps({"flavor": flavor})
 
     assert _get_many_to_many_field_related_names.cache_info().misses == 1
-
-
-def test_timed_does_not_inspect_arguments(settings, count_calls):
-    settings.DEBUG = False
-
-    @timed
-    def add(one, two=2):
-        """Add numbers."""
-        return one + two
-
-    calls = count_calls(inspect.Signature, "bind")
-
-    assert add(1, two=3) == 4
-    assert calls == []
-    assert add.__name__ == "add"
-    assert add.__doc__ == "Add numbers."
-    assert list(inspect.signature(add).parameters) == ["one", "two"]
-
-
-def test_timed_logs_when_debug_is_enabled(settings, caplog):
-    @timed
-    def add(one, two=2):
-        return one + two
-
-    with caplog.at_level(logging.DEBUG, logger="profile"):
-        settings.DEBUG = False
-        add(1)
-        assert caplog.messages == []
-
-        settings.DEBUG = True
-        add(1, two=3)
-
-    assert len(caplog.messages) == 1
-    assert caplog.messages[0].startswith("add((1,), two=3): ")
 
 
 def test_html_that_cannot_be_parsed_is_only_tried_once(monkeypatch):

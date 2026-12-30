@@ -17,7 +17,6 @@ from django.http.response import HttpResponseNotModified
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
-from django_unicorn.decorators import timed
 from django_unicorn.errors import RenderNotModifiedError, UnicornAuthenticationError, UnicornViewError
 from django_unicorn.views.message import UnicornMessageHandler
 from django_unicorn.views.request import ComponentRequest
@@ -46,7 +45,6 @@ def handle_error(view_func):
     return wraps(view_func)(wrapped_view)
 
 
-@timed
 @handle_error
 @ensure_csrf_cookie
 @csrf_protect  # type: ignore

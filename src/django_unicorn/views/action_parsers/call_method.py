@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from typing import Any, Union
 
 try:
@@ -13,7 +14,6 @@ from django_unicorn.call_method_parser import (
     parse_kwarg,
 )
 from django_unicorn.components import UnicornView
-from django_unicorn.decorators import timed
 from django_unicorn.errors import UnicornViewError
 from django_unicorn.property_access import MISSING, get_property_part, validate_property_name
 from django_unicorn.signals import component_method_called, component_method_calling
@@ -168,8 +168,7 @@ def handle(component_request: ComponentRequest, component: UnicornView, payload:
     )
 
 
-@timed
-def _call_method_name(component: UnicornView, method_name: str, args: tuple[Any], kwargs: dict[str, Any]) -> Any:
+def _call_method_name(component: UnicornView, method_name: str, args: tuple[Any], kwargs: Mapping[str, Any]) -> Any:
     """
     Calls the method name with parameters.
 
@@ -242,7 +241,6 @@ def _call_method_name(component: UnicornView, method_name: str, args: tuple[Any]
             return func()
 
 
-@timed
 def _get_property_value(component: UnicornView, property_name: str) -> Any:
     """
     Gets property value from the component based on the property name.

@@ -3,7 +3,6 @@ from typing import Any
 from django.db.models import QuerySet
 
 from django_unicorn.components import UnicornView
-from django_unicorn.decorators import timed
 from django_unicorn.errors import UnicornViewError
 from django_unicorn.property_access import (
     check_property_access,
@@ -19,7 +18,6 @@ from django_unicorn.signals import (
 )
 
 
-@timed
 def set_property_value(
     component: UnicornView,
     property_name: str | None,
