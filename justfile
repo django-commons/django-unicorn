@@ -62,7 +62,7 @@ test-python-coverage:
     -uv run --all-extras pytest --cov=django_unicorn
 
 type:
-    -uv run --all-extras ty check .
+    -uv run --all-extras ty check src
 
 # Sphinx autobuild
 docs-serve:
