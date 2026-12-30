@@ -174,6 +174,18 @@ def construct_component(
     return component
 
 
+@lru_cache(maxsize=4096)
+def _is_inherited(component_class: type["Component"], name: str) -> bool:
+    """
+    Whether an attribute of the base component is not replaced by the component class.
+
+    Only call this with a `name` that the base component has. Names can be sent by the browser, so anything else would
+    let a client fill the cache.
+    """
+
+    return inspect.getattr_static(component_class, name, None) is inspect.getattr_static(Component, name, None)
+
+
 class Component(TemplateView):
     # These class variables are required to set these via kwargs
     component_name: str = ""
@@ -1023,9 +1035,7 @@ class Component(TemplateView):
 
         # Anything inherited from the base component is internal, even if it is missing from `protected_names`.
         # Compare the attributes so that a component can still define its own, e.g. a `create` method.
-        if hasattr(Component, name) and inspect.getattr_static(type(self), name, None) is inspect.getattr_static(
-            Component, name, None
-        ):
+        if hasattr(Component, name) and _is_inherited(type(self), name):
             return False
 
         excludes = []

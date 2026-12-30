@@ -70,7 +70,8 @@ class UnicornMessageHandler:
 
         if component_request.data is None:
             raise AssertionError("Component request data is required")
-        original_data = copy.deepcopy(component_request.data)
+        # The data came from JSON, and this is a lot faster than `deepcopy`
+        original_data = orjson.loads(orjson.dumps(component_request.data))
 
         component.pre_parse()
         component_pre_parsed.send(sender=component.__class__, component=component)

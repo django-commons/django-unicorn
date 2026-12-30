@@ -66,7 +66,23 @@ def is_html_well_formed(html_content: str) -> bool:
     return len(stack) == 0
 
 
-def get_root_element(content: str) -> html.HtmlElement:
+def parse_fragments(content: str) -> str | list:
+    """
+    Parses the content once, so that the result can be used for `assert_has_single_wrapper_element` and
+    `get_root_element`. Content that is a whole page, or can't be parsed, is returned as it is.
+    """
+
+    if "<html" in content.lower():
+        return content
+
+    try:
+        return html.fragments_fromstring(content)
+    except Exception:
+        # `get_root_element` raises a more helpful error
+        return content
+
+
+def get_root_element(content: str | list | html.HtmlElement) -> html.HtmlElement:
     """Gets the first tag element for the component or the first element with a `unicorn:view` attribute for a direct
     view.
 
@@ -79,11 +95,11 @@ def get_root_element(content: str) -> html.HtmlElement:
         if isinstance(content, html.HtmlElement):
             return content
 
-        if "<html" in content.lower():
+        if isinstance(content, str) and "<html" in content.lower():
             root_element = html.fromstring(content)
         else:
             # lxml.html.fragments_fromstring returns a list of elements/strings
-            fragments = html.fragments_fromstring(content)
+            fragments = html.fragments_fromstring(content) if isinstance(content, str) else content
             elements = [f for f in fragments if isinstance(f, html.HtmlElement) and f.tag != "script"]
 
             if not elements:
@@ -115,13 +131,13 @@ def get_root_element(content: str) -> html.HtmlElement:
     return root_element
 
 
-def assert_has_single_wrapper_element(content: str, component_name: str) -> None:
+def assert_has_single_wrapper_element(content: str | list | html.HtmlElement, component_name: str) -> None:
     """Assert that there is only one root element."""
     try:
         if isinstance(content, html.HtmlElement):
             elements = [content]
         else:
-            fragments = html.fragments_fromstring(content)
+            fragments = html.fragments_fromstring(content) if isinstance(content, str) else content
             elements = [f for f in fragments if isinstance(f, html.HtmlElement) and (f.tag != "script" or f.attrib)]
     except Exception:
         # Should have been caught by get_root_element usually
@@ -229,12 +245,14 @@ class UnicornTemplateResponse(TemplateResponse):
                 "That can potentially cause errors in Unicorn."
             )
 
+        parsed_content = parse_fragments(content)
+
         try:
-            assert_has_single_wrapper_element(content, self.component.component_name)
+            assert_has_single_wrapper_element(parsed_content, self.component.component_name)
         except (NoRootComponentElementError, MultipleRootComponentElementError) as ex:
             logger.warning(ex)
 
-        root_element = get_root_element(content)
+        root_element = get_root_element(parsed_content)
 
         # Prepare Data
         frontend_context_variables = self.component.get_frontend_context_variables()

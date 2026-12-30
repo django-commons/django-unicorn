@@ -99,9 +99,12 @@ class ComponentResponse:
                     render_not_modified = True
 
             full_meta = f"{data_checksum}:{rendered_component_hash}:{self.component_request.epoch}"
-            root_element = get_root_element(rendered_component)
-            root_element.set("unicorn:meta", data_checksum)
-            rendered_component = html_element_to_string(root_element)
+
+            # Rendering usually already set the same checksum, and parsing the HTML again is slow
+            if f'unicorn:meta="{data_checksum}"' not in rendered_component:
+                root_element = get_root_element(rendered_component)
+                root_element.set("unicorn:meta", data_checksum)
+                rendered_component = html_element_to_string(root_element)
 
             result.update(
                 {
