@@ -42,7 +42,8 @@ EMPTY_ELEMENTS = (
 )
 
 
-DOCTYPE_RE = re.compile(r"\s*(<!doctype[^>]*>)", re.IGNORECASE)
+# Comments are allowed before the doctype, e.g. a license
+DOCTYPE_RE = re.compile(r"\s*((?:<!--(?:(?!-->).)*-->\s*)*<!doctype[^>]*>)", re.IGNORECASE | re.DOTALL)
 
 
 def is_html_well_formed(html_content: str) -> bool:

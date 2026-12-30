@@ -20,7 +20,7 @@ PAGE = """<!DOCTYPE html>
 
 class DirectView(UnicornView):
     name = "World"
-    rendered_html = None
+    rendered_html = ""
 
     def rendered(self, html):
         type(self).rendered_html = html
@@ -64,6 +64,20 @@ def test_direct_view_keeps_doctype(rf, doctype):
 
     assert actual.lstrip().startswith(f"{doctype}\n<html>" if doctype else "<html>")
     assert actual.lower().count("<!doctype") == (1 if doctype else 0)
+
+
+@pytest.mark.parametrize("comments", ["<!-- license -->", "<!-- first\nline -->\n<!-- <p>second</p> -->\n"])
+def test_direct_view_keeps_doctype_after_comments(rf, comments):
+    # Browsers use quirks mode when the doctype is missing
+    actual = _get(rf, f"{comments}<!DOCTYPE html><html><body><div unicorn:view>{{{{ name }}}}</div></body></html>")
+
+    assert actual.startswith(f"{comments}<!DOCTYPE html>\n<html>")
+
+
+def test_direct_view_ignores_doctype_in_comment(rf):
+    actual = _get(rf, "<!-- <!DOCTYPE html> --><html><body><div unicorn:view>{{ name }}</div></body></html>")
+
+    assert actual.startswith("<html>")
 
 
 def test_direct_view_without_page(rf):
