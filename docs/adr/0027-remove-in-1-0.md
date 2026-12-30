@@ -5,8 +5,8 @@ Status: Proposed · 2026-12-30
 ## Decision
 Deprecate these with a warning, and remove them in 1.0:
 
-- **`MINIFY_HTML`.** `htmlmin` imports `cgi`, which Python 3.13 removed, so it doesn't work there. It was also part of an
-  escaping bug that was fixed in 0.69.0. Compressing responses does more.
+- **`MINIFY_HTML`.** It was part of an escaping bug that was fixed in 0.69.0, and compressing responses does more. `htmlmin`
+  didn't work with Python 3.13, so it was replaced by a fork, `htmlmin2` ([#854](https://github.com/django-commons/django-unicorn/pull/854)).
 - **The `DJANGO_UNICORN` setting**, renamed to `UNICORN` in 0.18.0.
 - **The `RELOAD_SCRIPT_ELEMENTS` setting**, which is now in `MORPHER`.
 - **`unicorn:partial`**, when [0026](0026-regions-that-render-alone.md) replaces it.
