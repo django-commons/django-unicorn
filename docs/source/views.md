@@ -35,7 +35,9 @@ Automatically handled field types:
 
 ### A word of caution about mutable class variables
 
-Be careful when using a default mutable class variables, namely `list`, `dictionary`, and objects. As mentioned in [A Word About Names and Objects](https://docs.python.org/3.8/tutorial/classes.html#tut-object) defining a mutable default for a class variable can have subtle and unexpected consequences -- it _will_ cause component instances to share state which is usually not the intention.
+Be careful when using a default mutable class variables, namely `list`, `dictionary`, and objects. As mentioned in [A Word About Names and Objects](https://docs.python.org/3.8/tutorial/classes.html#tut-object) defining a mutable default for a class variable can have subtle and unexpected consequences.
+
+Since 0.69.0, `Unicorn` copies class variables for each component instance. However, variables in [`Meta.exclude`](views.md#exclude) or [`Meta.javascript_exclude`](views.md#javascript_exclude) are not copied, so every visitor shares them. In older versions, that happens for all class variables.
 
 ```python
 # sentence.py
@@ -45,6 +47,9 @@ from django_unicorn.components import UnicornView
 class SentenceView(UnicornView):
     words: list[str] = []  # all SentenceView instances will share a reference to one list in memory
     word_counts: dict[str, int] = {}  # all SentenceView instances will share a reference to one dictionary in memory
+
+    class Meta:
+        javascript_exclude = ("words", "word_counts")
 
     def add_word(self, word: str):
         ...
@@ -68,7 +73,7 @@ class SentenceView(UnicornView):
         ...
 ```
 
-`list`, `dictionaries`, and objects all run into this problem, so be sure to initialize mutable objects in the component's `mount` function.
+`list`, `dictionaries`, and objects can all run into this problem, so be sure to initialize mutable objects in the component's `mount` function.
 
 ### Class variable type hints
 
@@ -121,52 +126,6 @@ class Author(UnicornField):
 
 ```{danger}
 Never put sensitive data into a public property because that information will publicly available in the HTML source code, unless explicitly prevented with [`javascript_exclude`](views.md#javascript_exclude).
-```
-
-## Class properties
-
-### template_name
-
-By default, the component name is used to determine what template should be used. For example, `hello_world.HelloWorldView` would by default use `unicorn/hello-world.html`. Set `template_name` inside `Meta` to override it.
-
-```python
-# hello_world.py
-from django_unicorn.components import UnicornView
-
-class HelloWorldView(UnicornView):
-    class Meta:
-        template_name = "unicorn/hello-world.html"
-```
-
-```{note}
-Setting `template_name` directly as a class attribute also works and is supported for backwards compatibility.
-```
-
-### template_html
-
-Template HTML can be defined inline on the component instead of using an external HTML file. Set it inside `Meta`.
-
-```python
-# hello_world.py
-from django_unicorn.components import UnicornView
-
-class HelloWorldView(UnicornView):
-    class Meta:
-        template_html = """<div>
-    <div>
-        Count: {{ count }}
-    </div>
-
-    <button unicorn:click="increment">+</button>
-    <button unicorn:click="decrement">-</button>
-</div>
-"""
-
-    ...
-```
-
-```{note}
-Setting `template_html` directly as a class attribute also works and is supported for backwards compatibility.
 ```
 
 ## Instance properties
@@ -578,7 +537,7 @@ inside the relevant component methods.
 
 ### template_name
 
-Override the template path used to render the component.
+By default, the component name is used to determine what template should be used. For example, `hello_world.HelloWorldView` would by default use `unicorn/hello-world.html`. Set `template_name` inside `Meta` to override it.
 
 ```python
 # hello_world.py
@@ -589,9 +548,13 @@ class HelloWorldView(UnicornView):
         template_name = "unicorn/hello-world.html"
 ```
 
+```{note}
+Setting `template_name` directly as a class attribute also works and is supported for backwards compatibility.
+```
+
 ### template_html
 
-Define the component template as an inline HTML string instead of a separate file.
+Template HTML can be defined inline on the component instead of using an external HTML file. Set it inside `Meta`.
 
 ```python
 # hello_world.py
@@ -602,9 +565,20 @@ class HelloWorldView(UnicornView):
 
     class Meta:
         template_html = """<div>
-    <div>Count: {{ count }}</div>
+    <div>
+        Count: {{ count }}
+    </div>
+
     <button unicorn:click="increment">+</button>
-</div>"""
+    <button unicorn:click="decrement">-</button>
+</div>
+"""
+
+    ...
+```
+
+```{note}
+Setting `template_html` directly as a class attribute also works and is supported for backwards compatibility.
 ```
 
 ### component_key

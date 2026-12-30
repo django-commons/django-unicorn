@@ -3,14 +3,24 @@ import? '../dotfiles/just/justfile'
 
 src := "src/django_unicorn"
 
-# Install pre-commit hooks
-install-pre-commit:
+# Set up a new clone: Python and npm packages, and the git hooks
+sync:
+    uv sync --all-extras
+    npm ci
     uv run --all-extras pre-commit install
 
-# Run pre-commit on all files
-lint:
-    uv run --all-extras pre-commit run --all-files
+# Lint, type-check and run the Python and JavaScript tests: run before you commit
+check: lint type test-python test-js
 
+# Lint Python
+lint:
+    uv run --all-extras ruff check .
+    uv run --all-extras ruff format --check .
+
+# Format Python and fix what `ruff` can
+fmt:
+    uv run --all-extras ruff format .
+    uv run --all-extras ruff check --fix .
 
 # List commands
 _default:
@@ -37,10 +47,8 @@ test-python-matrix:
 test-js:
     npm run-script test
 
-# Run both Python and JS tests
-test-all:
-    test-python-matrix
-    test-js
+# Run the Python, JavaScript and browser tests
+test-all: test-python test-js test-e2e
 
 # Build the JavaScript library
 js-build:
@@ -51,31 +59,32 @@ js-install:
     npm install
 
 # Run Python unit tests
-test-python:
-    -uv run --all-extras pytest -m 'not slow and not playwright'
+test-python *args:
+    uv run --all-extras pytest -m 'not slow and not playwright' {{ args }}
 
 # Run Python unit tests with benchmarks
 test-python-benchmarks:
-    -uv run --all-extras pytest tests/benchmarks/ --benchmark-autosave --benchmark-only
+    uv run --all-extras pytest tests/benchmarks/ --benchmark-autosave --benchmark-only
 
 # Run Python unit tests with compared benchmarks
 test-python-benchmarks-compare:
-    -uv run --all-extras pytest tests/benchmarks/ --benchmark-only --benchmark-compare
+    uv run --all-extras pytest tests/benchmarks/ --benchmark-only --benchmark-compare
 
 # Run tests with coverage
 test-python-coverage:
-    -uv run --all-extras pytest --cov=django_unicorn
+    uv run --all-extras pytest --cov=django_unicorn
 
+# Check the types of the package
 type:
-    -uv run --all-extras ty check src
+    uv run --all-extras ty check src
 
 # Sphinx autobuild
 docs-serve:
-    -uv run --all-extras sphinx-autobuild -W docs/source docs/build
+    uv run --all-extras sphinx-autobuild -W docs/source docs/build
 
 # Build documentation
 docs-build:
-    -uv run --all-extras sphinx-build -W docs/source docs/build
+    uv run --all-extras sphinx-build -W docs/source docs/build
 
 # Build everything (checks, JS, docs)
 build:
