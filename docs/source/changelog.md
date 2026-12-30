@@ -5,6 +5,9 @@
 **Breaking changes**
 - Python 3.10 is no longer supported because it is end of life. `Unicorn` is now tested with Python 3.11 to 3.14 and Django 5.2 to 6.1 [#854](https://github.com/adamghill/django-unicorn/pull/854).
 
+**Deprecations**
+- The [`MINIFY_HTML`](settings.md#minify_html) setting and the `minify` extra are deprecated and will be removed in the next version. Compress responses instead: in the example project that makes them 78% smaller, and minifying them first only adds 1% [#859](https://github.com/adamghill/django-unicorn/pull/859).
+
 **Fixes**
 - Use `htmlmin2` instead of `htmlmin` for the `minify` extra. `htmlmin` can't be installed with Python 3.13 or greater. `htmlmin2` is the same code without the `cgi` module, which Python removed [#854](https://github.com/adamghill/django-unicorn/pull/854).
 - Copy lists, dictionaries, sets, models and other data objects defined on the component class for each instance when they are in `Meta.exclude` or `Meta.javascript_exclude`. They were still shared, so a change for one visitor was visible to every other visitor [#852](https://github.com/adamghill/django-unicorn/pull/852).
