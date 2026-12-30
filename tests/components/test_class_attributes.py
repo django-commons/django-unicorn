@@ -85,10 +85,10 @@ def test_queryset_is_not_shared():
     assert list(_create().flavors) == []
 
 
-def test_only_changeable_attributes_are_copied():
+def test_other_attributes_are_not_copied():
     component = _create()
 
-    # Can't be changed by the client, and would prevent the component from being cached
+    # A function can't be pickled, so a copy would prevent the component from being cached
     assert "choices" not in vars(component)
     assert "computed" not in vars(component)
     assert "number" not in vars(component)
