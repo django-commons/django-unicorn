@@ -14,7 +14,7 @@ from typing import Any, Optional, cast
 import shortuuid
 from django.apps import apps as django_apps_module
 from django.core.exceptions import NON_FIELD_ERRORS
-from django.db.models import Model
+from django.db.models import Model, QuerySet
 from django.forms import BaseForm
 from django.forms.widgets import CheckboxInput, Select
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
@@ -340,6 +340,7 @@ class Component(TemplateView):
         """
         self._attribute_names_cache = self._attribute_names()
         self._copy_class_attributes()
+        self._set_class_querysets()
         self._set_hook_methods_cache()
         self._methods_cache = self._methods()
         self._set_resettable_attributes_cache()
@@ -367,8 +368,8 @@ class Component(TemplateView):
 
             is_excluded = name in excluded_names
 
-            # Excluded attributes can be anything, e.g. a service that is shared on purpose. A `QuerySet` is not copied
-            # because caching the component would run the query, and it might be excluded because it is large.
+            # Excluded attributes can be anything, e.g. a service that is shared on purpose. For a `QuerySet`, see
+            # `_set_class_querysets`.
             if is_excluded and not (isinstance(value, dict | list | set) or is_data_object(value)):
                 continue
 
@@ -388,6 +389,25 @@ class Component(TemplateView):
             # Immutable values are not copied
             if copied_value is not value:
                 setattr(self, name, copied_value)
+
+    def _set_class_querysets(self) -> None:
+        """
+        Sets a new `QuerySet` on the instance for each excluded one that is defined on the class. Otherwise, the first
+        result would be used by every component until the process restarts.
+
+        They are not cached with the component, unless they are replaced, because that would run the query and store
+        every row. This gets called again when the component is restored.
+        """
+
+        self._class_querysets: dict[str, QuerySet] = {}
+        exclude = cast(Sequence[str], getattr(getattr(self, "Meta", None), "exclude", ()))
+
+        for name in {*exclude, *self._get_javascript_exclude()}:
+            value = inspect.getattr_static(type(self), name, None)
+
+            if name not in vars(self) and isinstance(value, QuerySet):
+                self._class_querysets[name] = value.all()
+                setattr(self, name, self._class_querysets[name])
 
     @timed
     def reset(self):

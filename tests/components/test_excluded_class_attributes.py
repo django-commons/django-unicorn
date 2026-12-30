@@ -36,12 +36,11 @@ class ExcludedView(UnicornView):
     excluded_publisher = Publisher()
 
     service = Service()
-    flavors = Flavor.objects.all()
     not_pickleable = [lambda: 1]  # noqa: RUF012
     constant = ("a", "b")
 
     class Meta:
-        javascript_exclude = ("hidden_list", "hidden_author", "hidden_flavor", "service", "flavors")
+        javascript_exclude = ("hidden_list", "hidden_author", "hidden_flavor", "service")
         exclude = ("excluded_dictionary", "excluded_set", "excluded_publisher", "not_pickleable", "constant")
 
 
@@ -68,7 +67,7 @@ def test_objects_are_not_shared(name):
     assert getattr(_create(), name).name == "original"
 
 
-@pytest.mark.parametrize("name", ["service", "flavors", "not_pickleable", "constant"])
+@pytest.mark.parametrize("name", ["service", "not_pickleable", "constant"])
 def test_other_values_are_not_copied(name):
     component = _create()
 
