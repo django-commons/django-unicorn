@@ -74,4 +74,5 @@ jobs:
         run: uv run pytest -m 'not slow and not playwright'
 
       - name: Slow tests
-        run: uv run pytest -m 'slow'
+        # Exit code 5 means that there are no slow tests
+        run: uv run pytest -m 'slow' || [ $? -eq 5 ]

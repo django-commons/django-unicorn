@@ -48,7 +48,7 @@ pagination
 :hidden:
 
 javascript
-queue-requests
+caching
 custom-morphers
 signals
 ```

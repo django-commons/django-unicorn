@@ -41,3 +41,4 @@ class ModelsView(UnicornView):
 
     class Meta:
         javascript_exclude = ("flavor.taste_set",)
+        javascript_writable = ("flavors.taste_set",)

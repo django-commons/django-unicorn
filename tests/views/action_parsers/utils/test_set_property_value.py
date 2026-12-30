@@ -16,6 +16,9 @@ class FakeComponent(UnicornView):
     queryset = Flavor.objects.none()
     taste = Taste(name="bitter")
 
+    class Meta:
+        javascript_writable = ("model.taste_set", "taste.flavor")
+
 
 def test_set_property_value_str():
     component = FakeComponent(component_name="test", component_id="test_set_property_value_str")

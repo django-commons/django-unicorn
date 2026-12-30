@@ -1,9 +1,9 @@
-from django_unicorn.call_method_parser import parse_call_method_name
+from django_unicorn.call_method_parser import _parse_call_method_name, parse_call_method_name
 
 
 def setup_function():
     """Clears lru_cache before every test in the module."""
-    parse_call_method_name.cache_clear()
+    _parse_call_method_name.cache_clear()
 
 
 def test_single_int_arg():

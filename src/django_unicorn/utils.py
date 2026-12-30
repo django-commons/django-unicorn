@@ -1,14 +1,19 @@
 import hmac
 import logging
+import re
 from collections.abc import Callable, Sequence, Set
 from inspect import signature
 from pprint import pprint
+from uuid import uuid4
 
 import shortuuid
 from django.conf import settings
 from django.template import engines
 from django.template.backends.django import Template
-from django.utils.html import _json_script_escapes  # type: ignore
+from django.utils.html import (
+    _json_script_escapes,  # type: ignore
+    escape,
+)
 from django.utils.safestring import SafeText, mark_safe
 from lxml import html
 
@@ -27,7 +32,38 @@ def html_element_to_string(element: html.HtmlElement, **kwargs) -> str:
     """
     Convert an lxml element to a string with unicode encoding.
     """
-    return html.tostring(element, encoding="unicode", **kwargs)
+
+    result = html.tostring(element, encoding="unicode", **kwargs)
+
+    if "<!--" not in result:
+        return result
+
+    # `lxml` does not escape attribute values with an HTML comment. Browsers read the content of some elements
+    # as text, e.g. `noscript`, so a closing tag in an attribute would end the element. Serialize a placeholder
+    # instead, and replace it with the escaped value.
+    replacements = {}
+    originals = []
+
+    try:
+        for el in element.iter():
+            for name, value in el.attrib.items():
+                if "<!--" in value:
+                    placeholder = f"unicorn-{uuid4().hex}"
+                    replacements[placeholder] = str(escape(value))
+                    originals.append((el, name, value))
+                    el.set(name, placeholder)
+
+        if replacements:
+            result = html.tostring(element, encoding="unicode", **kwargs)
+    finally:
+        for el, name, value in originals:
+            el.set(name, value)
+
+    if replacements:
+        # Replace all of them at once so that values are never searched for placeholders
+        result = re.sub("|".join(replacements), lambda match: replacements[match.group()], result)
+
+    return result
 
 
 def generate_checksum(data: bytes | str | dict | None) -> str:

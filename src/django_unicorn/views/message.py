@@ -3,17 +3,13 @@ import logging
 from functools import lru_cache
 
 import orjson
-from django.conf import settings
-from django.core.cache import caches
 from django.forms import ValidationError
 from django.http import HttpRequest
-from django.utils.module_loading import import_string
 
 from django_unicorn.cacher import cache_full_tree
 from django_unicorn.components import UnicornView
 from django_unicorn.components.unicorn_template_response import get_root_element
-from django_unicorn.errors import RenderNotModifiedError, UnicornAuthenticationError, UnicornViewError
-from django_unicorn.settings import get_cache_alias, get_serial_enabled, get_serial_timeout
+from django_unicorn.settings import get_setting
 from django_unicorn.signals import (
     component_completed,
     component_hydrated,
@@ -24,38 +20,24 @@ from django_unicorn.signals import (
 from django_unicorn.utils import html_element_to_string
 from django_unicorn.views.action import Action, CallMethod, Refresh, Reset, SyncInput, Toggle
 from django_unicorn.views.action_parsers import call_method, sync_input
+from django_unicorn.views.authentication import check_authentication
 from django_unicorn.views.request import ComponentRequest
 from django_unicorn.views.response import ComponentResponse
 from django_unicorn.views.utils import set_property_from_data
-
-try:
-    from django.contrib.auth.middleware import LoginRequiredMiddleware
-except ImportError:
-    # Django < 5.1
-    LoginRequiredMiddleware = None  # type: ignore
 
 logger = logging.getLogger(__name__)
 
 MIN_VALIDATION_ERROR_ARGS = 2
 
 
-@lru_cache(maxsize=8)
-def _has_login_required_middleware(middleware: tuple[str, ...]) -> bool:
+@lru_cache(maxsize=1)
+def _warn_about_serial_setting() -> None:
     """
-    Whether `LoginRequiredMiddleware`, or a subclass of it, is enabled.
+    Logs once per process if the removed `SERIAL` setting is still enabled.
     """
 
-    if LoginRequiredMiddleware is None:
-        return False
-
-    for path in middleware:
-        # Middleware can also be a function
-        middleware_class = import_string(path)
-
-        if isinstance(middleware_class, type) and issubclass(middleware_class, LoginRequiredMiddleware):
-            return True
-
-    return False
+    if (get_setting("SERIAL") or {}).get("ENABLED"):
+        logger.warning("The `SERIAL` setting was removed and is ignored. Requests are no longer queued.")
 
 
 class UnicornMessageHandler:
@@ -64,111 +46,19 @@ class UnicornMessageHandler:
 
     def handle(self, component_request: ComponentRequest) -> dict:
         """
-        Process a `ComponentRequest` by adding it to the cache and then either:
-            - processing all of the component requests in the cache and returning the resulting value if
-                it is the first component request for that particular component name + component id combination
-            - return a `dict` saying that the request has been queued
-        """
-        if not get_serial_enabled():
-            return self._process_request(component_request)
-
-        cache = caches[get_cache_alias()]
-        queue_cache_key = f"unicorn:queue:{component_request.id}"
-        component_requests = cache.get(queue_cache_key) or []
-
-        # Remove `request` from `ComponentRequest` before caching because it is not pickleable
-        component_request.request = None
-        component_requests.append(component_request)
-
-        cache.set(
-            queue_cache_key,
-            component_requests,
-            timeout=get_serial_timeout(),
-        )
-
-        if len(component_requests) > 1:
-            original_epoch = component_requests[0].epoch
-            return {
-                "queued": True,
-                "epoch": component_request.epoch,
-                "original_epoch": original_epoch,
-            }
-
-        return self._handle_queued_component_requests(queue_cache_key)
-
-    def _handle_queued_component_requests(self, queue_cache_key) -> dict:
-        cache = caches[get_cache_alias()]
-        component_requests = cache.get(queue_cache_key)
-
-        if not component_requests or not isinstance(component_requests, list):
-            raise UnicornViewError(f"No request found for {queue_cache_key}")
-
-        component_requests = sorted(component_requests, key=lambda r: r.epoch)
-        first_component_request = component_requests[0]
-
-        # Restore request object since it was removed for pickling
-        first_component_request.request = self.request
-
-        try:
-            first_json_result = self._process_request(first_component_request)
-        except RenderNotModifiedError:
-            raise
-        finally:
-            component_requests = cache.get(queue_cache_key)
-            if component_requests:
-                component_requests.pop(0)
-                cache.set(
-                    queue_cache_key,
-                    component_requests,
-                    timeout=get_serial_timeout(),
-                )
-
-        if component_requests:
-            merged_component_request = None
-            for additional_component_request in copy.deepcopy(component_requests):
-                if merged_component_request:
-                    merged_component_request.action_queue.extend(additional_component_request.action_queue)
-                else:
-                    merged_component_request = additional_component_request
-                    for key, val in first_json_result.get("data", {}).items():
-                        merged_component_request.data[key] = val
-
-                component_requests.pop(0)
-                cache.set(
-                    queue_cache_key,
-                    component_requests,
-                    timeout=get_serial_timeout(),
-                )
-
-            if merged_component_request:
-                merged_component_request.request = self.request
-                return self.handle(merged_component_request)
-
-        return first_json_result
-
-    def _check_authentication(self, component_class: type[UnicornView]) -> None:
-        """
-        Enforce authentication for components that have not opted into public access, but only when
-        `LoginRequiredMiddleware` is actually enabled in MIDDLEWARE.
+        Process a `ComponentRequest` and return the data for the response.
         """
 
-        if not _has_login_required_middleware(tuple(getattr(settings, "MIDDLEWARE", []))):
-            return
+        _warn_about_serial_setting()
 
-        user = getattr(self.request, "user", None)
-
-        if user is not None and not getattr(user, "is_authenticated", True):
-            meta = getattr(component_class, "Meta", None)
-
-            if not getattr(meta, "login_not_required", False):
-                raise UnicornAuthenticationError("Authentication required")
+        return self._process_request(component_request)
 
     def _process_request(self, component_request: ComponentRequest) -> dict:
         component = UnicornView.create(
             component_id=component_request.id,
             component_name=component_request.name,
             request=self.request,
-            check_access=self._check_authentication,
+            check_access=lambda component_class: check_authentication(self.request, component_class),
         )
 
         # Make sure that there is always a request on the component if needed

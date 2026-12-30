@@ -1,5 +1,54 @@
 # Changelog
 
+## Unreleased
+
+**Features**
+- Add the `django_unicorn.W001` system check, which warns when the cache that stores components is not shared between processes. It only runs with `check --deploy`. A deployment that uses `--fail-level WARNING` needs a shared cache, or `django_unicorn.W001` in `SILENCED_SYSTEM_CHECKS` if there is only one process [#844](https://github.com/adamghill/django-unicorn/pull/844).
+
+**Documentation**
+- Explain how components are [cached](caching.md), how to set up a shared cache without Redis, and how to increase the timeout [#844](https://github.com/adamghill/django-unicorn/pull/844).
+
+## 0.69.0
+
+This is a security release. It keeps component state separate between users and restricts which model fields the browser can change. Upgrading is strongly recommended for all installations.
+
+**Security**
+- Create a new component id for every request to a direct view. The id used to be created when the urls were loaded, so every visitor shared the same cached component.
+- The `id` argument of the `unicorn` template tag no longer replaces the component's id. Components with the same `id` shared their cached state, even for different users or components.
+- Do not store the parent or key of a component on the compiled template, which is shared between requests.
+- Copy parsed action arguments, e.g. `filters={}`, so that changing them does not change them for later requests.
+- Copy values defined on the component class, e.g. `author = Author()`, for each instance so they are not shared between users.
+- Check authentication for the parent component when a child calls `$parent`. A public child could be used to call methods of a parent that requires a login.
+- Do not let the browser change primary keys or many-to-many fields of a model, unless they are in the new [`Meta.javascript_writable`](views.md#javascript_writable). Many-to-many fields are saved immediately, so a public `user` property could be used to add the user to a group.
+- Models and `QuerySet`s can no longer be replaced with a dictionary or list from the browser.
+- `$refresh` no longer saves many-to-many fields.
+- Refuse actions with more than one method call, e.g. `rename('a').delete()`. Only the last method was called, so unescaped text in an action could change which method was called.
+- Keep attributes with an HTML comment escaped, including when `MINIFY_HTML` is enabled. Text in an attribute inside of a `noscript` element could be used for cross-site scripting.
+- Do not let the browser replace methods of a component with a value.
+- Do not let the browser directly call the hooks of a property, e.g. `resolved_name` or `updated_book_title`. Hooks are also no longer available in the template context.
+
+```{warning}
+Upgrading changes a few behaviours that an application may rely on:
+
+- `unicorn:model` on a many-to-many field or primary key needs the name of the field in `Meta.javascript_writable`.
+- The `id` argument of the `unicorn` template tag is no longer used as the `unicorn:id` of the element.
+- Actions can't start with `updating_`, `updated_` or `resolved_` followed by the name of a property, because those are hooks.
+- `as_view(component_id=...)` is ignored because it would be the same for every visitor.
+- Lists, dictionaries and objects defined on the component class are copied for each instance. Changing them on `self` no longer changes the class.
+```
+
+**Fixes**
+- Call `updating_{property_name}` with the new value when a property is changed from the browser. It was called with the existing value for every request instead, so it could not be used to reject a value.
+- Render components with an inline template, e.g. `Meta.template_html`, after they are restored from the cache. Any action on them could raise `ImproperlyConfigured` [#845](https://github.com/adamghill/django-unicorn/pull/845).
+- Cache the new template arguments of a child component when its parent renders again [#846](https://github.com/adamghill/django-unicorn/pull/846).
+- Do not raise an error when the parent or a child of a component is no longer in the cache [#846](https://github.com/adamghill/django-unicorn/pull/846).
+
+**Performance**
+- Cache nested components once per render, instead of caching the whole tree again for every child component [#846](https://github.com/adamghill/django-unicorn/pull/846).
+
+**Removed**
+- Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.
+
 ## 0.68.0
 
 This is a security release. It hardens how component messages from the browser are handled and fixes several ways a crafted request could reach server-side state it should not. Upgrading is strongly recommended for all installations.
@@ -564,7 +613,7 @@ Child components will not *by default* render the parent component anymore. If t
 ## v0.18.0
 
 - Only send updated data back in the response to reduce network latency.
-- Experimental support for [queuing up requests](queue-requests.md) to alleviate race conditions when functions take a long time to process.
+- Experimental support for queuing up requests to alleviate race conditions when functions take a long time to process.
 - Bug fix: prevent race condition where an instantiated component class would be inadvertently re-used for component views that are slow to render
 - Bug fix: use the correct component name to call a [component method from "outside" the component](actions.md#calling-methods).
 - Deprecated: `DJANGO_UNICORN` setting has been renamed to `UNICORN`.

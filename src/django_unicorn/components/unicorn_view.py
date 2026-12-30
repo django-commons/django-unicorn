@@ -1,3 +1,4 @@
+import copy
 import importlib
 import inspect
 import json
@@ -5,6 +6,8 @@ import logging
 import pickle
 import sys
 from collections.abc import Callable, Sequence
+from datetime import date, time, timedelta
+from decimal import Decimal
 from functools import lru_cache
 from typing import Any, Optional, cast
 
@@ -20,7 +23,7 @@ from django.utils.safestring import mark_safe
 from django.views.generic.base import TemplateView
 
 from django_unicorn import serializer
-from django_unicorn.cacher import cache_full_tree, restore_from_cache
+from django_unicorn.cacher import cache_component, restore_from_cache
 from django_unicorn.components.fields import UnicornField
 from django_unicorn.components.unicorn_template_response import UnicornTemplateResponse
 from django_unicorn.decorators import timed
@@ -66,6 +69,10 @@ STANDARD_COMPONENT_KWARG_KEYS = {
     "parent",
     "request",
 }
+
+
+# Used by `as_view` because its arguments are shared by every request
+GENERATE_COMPONENT_ID = "__generate__"
 
 
 def convert_to_snake_case(s: str) -> str:
@@ -206,12 +213,12 @@ class Component(TemplateView):
         if not self.component_name:
             raise AssertionError("Component name is required")
 
-        if kwargs.get("id"):
-            # Sometimes the component_id is initially in kwargs["id"]
-            self.component_id = kwargs["id"]
-
-        if not hasattr(self, "component_id"):
-            raise AssertionError("Component id is required")
+        if self.component_id == GENERATE_COMPONENT_ID:
+            self.component_id = shortuuid.uuid()[:8]
+        elif not self.component_id and kwargs.get("id"):
+            # `id` should never replace an existing `component_id`. It isn't unique, so different users,
+            # or different components, would share the same cached component.
+            self.component_id = str(kwargs["id"])
 
         if not self.component_id:
             raise AssertionError("Component id is required")
@@ -331,9 +338,40 @@ class Component(TemplateView):
         a component UnicornView for methods and properties multiple times.
         """
         self._attribute_names_cache = self._attribute_names()
+        self._copy_class_attributes()
         self._set_hook_methods_cache()
         self._methods_cache = self._methods()
         self._set_resettable_attributes_cache()
+
+    @timed
+    def _copy_class_attributes(self) -> None:
+        """
+        Copies attributes defined on the class, e.g. `author = Author()`, to the instance. Otherwise, changing
+        them would change the value for every user.
+        """
+
+        # The client can't change excluded attributes, and they might not be pickleable once they are on the instance
+        javascript_exclude = self._get_javascript_exclude()
+
+        for name in self._attribute_names_cache:
+            if name in vars(self) or name in javascript_exclude:
+                continue
+
+            value = inspect.getattr_static(type(self), name, None)
+
+            # Skip descriptors (e.g. properties), and forms because they are not data
+            if hasattr(type(value), "__get__") or isinstance(value, BaseForm):
+                continue
+
+            try:
+                copied_value = copy.deepcopy(value)
+            except Exception as e:
+                logger.warning(f"Copying '{name}' failed, so it is shared by every instance of the component: {e}")
+                continue
+
+            # Immutable values are not copied
+            if copied_value is not value:
+                setattr(self, name, copied_value)
 
     @timed
     def reset(self):
@@ -519,6 +557,7 @@ class Component(TemplateView):
 
         # Put the component's class in a module cache
         views_cache[self.component_id] = (
+            self.component_name,
             self.__class__,
             parent,
             component_args,
@@ -530,7 +569,7 @@ class Component(TemplateView):
             if COMPONENTS_MODULE_CACHE_ENABLED:
                 constructed_views_cache[self.component_id] = self
 
-            cache_full_tree(self)
+            cache_component(self)
         except UnicornCacheError as e:
             logger.warning(e)
 
@@ -546,6 +585,18 @@ class Component(TemplateView):
             raise AssertionError("Meta.javascript_exclude should be a list, tuple, or set")
 
         return cast(Sequence[str], javascript_exclude)
+
+    def _get_javascript_writable(self) -> Sequence[str]:
+        """
+        Get the names of primary keys and many-to-many fields which clients are allowed to change.
+        """
+
+        javascript_writable = getattr(getattr(self, "Meta", None), "javascript_writable", ())
+
+        if not is_non_string_sequence(javascript_writable):
+            raise AssertionError("Meta.javascript_writable should be a list, tuple, or set")
+
+        return cast(Sequence[str], javascript_writable)
 
     @timed
     def get_frontend_context_variables(self) -> str:
@@ -811,18 +862,28 @@ class Component(TemplateView):
     @timed
     def _set_hook_methods_cache(self) -> None:
         """
-        Caches the updating/updated attribute function names defined on the component.
+        Caches the updating/updated/resolved attribute function names defined on the component. This includes
+        hooks for nested names, e.g. `updated_book_title` for `book.title`.
         """
-        self._hook_methods_cache = []
+        hook_methods = []
 
-        for attribute_name in self._attribute_names_cache:
-            updating_function_name = f"updating_{attribute_name}"
-            updated_function_name = f"updated_{attribute_name}"
-            hook_function_names = [updating_function_name, updated_function_name]
+        for function_name in dir(type(self)):
+            prefix, _, property_name = function_name.partition("_")
 
-            for function_name in hook_function_names:
-                if hasattr(self, function_name):
-                    self._hook_methods_cache.append(function_name)
+            if prefix not in ("updating", "updated", "resolved") or not callable(getattr(type(self), function_name)):
+                continue
+
+            for attribute_name in self._attribute_names_cache:
+                # Only objects have nested names, so `updated_name_count` is not a hook when `name` is a string
+                is_nested = property_name.startswith(f"{attribute_name}_") and not isinstance(
+                    getattr(self, attribute_name, None), str | bytes | int | float | Decimal | date | time | timedelta
+                )
+
+                if property_name == attribute_name or is_nested:
+                    hook_methods.append(function_name)
+                    break
+
+        self._hook_methods_cache = hook_methods
 
     @timed
     def _set_resettable_attributes_cache(self) -> None:
@@ -1031,12 +1092,21 @@ class Component(TemplateView):
                 check_access(component_class)
 
         component_cache_key = f"unicorn:component:{component_id}"
-        cached_component = restore_from_cache(component_cache_key, request=request, check_access=check_access)
+        cached_component = restore_from_cache(
+            component_cache_key,
+            request=request,
+            check_access=check_access,
+            component_name=component_name,
+            parent=parent,
+        )
 
         if not cached_component:
             # Note that `hydrate()` and `complete` don't need to be called here
             # because this path only happens for re-rendering from the view
             cached_component = constructed_views_cache.get(component_id)
+
+            if cached_component and cached_component.component_name != component_name:
+                cached_component = None
 
             if cached_component:
                 _check_access(type(cached_component))
@@ -1074,8 +1144,10 @@ class Component(TemplateView):
 
             return cached_component
 
-        if component_id in views_cache:
-            (component_class, parent, component_args, kwargs) = views_cache[component_id]
+        cached_view = views_cache.get(component_id)
+
+        if cached_view and cached_view[0] == component_name:
+            (_, component_class, parent, component_args, kwargs) = cached_view
             _check_access(component_class)
 
             component = construct_component(
@@ -1169,8 +1241,8 @@ class Component(TemplateView):
 
     @classonlymethod
     def as_view(cls, **initkwargs):  # noqa: N805
-        if "component_id" not in initkwargs:
-            initkwargs["component_id"] = shortuuid.uuid()[:8]
+        # `initkwargs` are created once when the urls are loaded, so an id in here would be shared by every user
+        initkwargs["component_id"] = GENERATE_COMPONENT_ID
 
         if "component_name" not in initkwargs:
             module_name = cls.__module__

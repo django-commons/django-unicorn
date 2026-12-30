@@ -82,10 +82,6 @@ export function send(component, callback) {
         return;
       }
 
-      if (responseJson.queued && responseJson.queued === true) {
-        return;
-      }
-
       let { meta } = responseJson;
       let { epoch } = responseJson;
 

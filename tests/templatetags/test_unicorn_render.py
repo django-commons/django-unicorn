@@ -220,11 +220,10 @@ def test_unicorn_render_parent(settings):
     unicorn_node = unicorn(Parser([]), token)
     view = FakeComponentParent(component_name="test", component_id="test_unicorn_render_parent")
     context = {"view": view}
-    unicorn_node.render(Context(context))
+    html = unicorn_node.render(Context(context))
 
-    assert unicorn_node.parent
     assert (
-        unicorn_node.component_id
+        get_root_element(html).get("unicorn:id")
         == "test_unicorn_render_parent:tests.templatetags.test_unicorn_render.FakeComponentKwargs"
     )
 
@@ -238,10 +237,10 @@ def test_unicorn_render_parent_with_key(settings):
     unicorn_node = unicorn(Parser([]), token)
     view = FakeComponentParent(component_name="test", component_id="test_unicorn_render_parent_with_key")
     context = {"view": view}
-    unicorn_node.render(Context(context))
+    html = unicorn_node.render(Context(context))
 
     assert (
-        unicorn_node.component_id
+        get_root_element(html).get("unicorn:id")
         == "test_unicorn_render_parent_with_key:tests.templatetags.test_unicorn_render.FakeComponentKwargs:blob"
     )
 
@@ -255,10 +254,10 @@ def test_unicorn_render_parent_with_id(settings):
     unicorn_node = unicorn(Parser([]), token)
     view = FakeComponentParent(component_name="test", component_id="test_unicorn_render_parent_with_id")
     context = {"view": view}
-    unicorn_node.render(Context(context))
+    html = unicorn_node.render(Context(context))
 
     assert (
-        unicorn_node.component_id
+        get_root_element(html).get("unicorn:id")
         == "test_unicorn_render_parent_with_id:tests.templatetags.test_unicorn_render.FakeComponentKwargs:flob"
     )
 
@@ -272,10 +271,10 @@ def test_unicorn_render_parent_with_pk(settings):
     unicorn_node = unicorn(Parser([]), token)
     view = FakeComponentParent(component_name="test", component_id="test_unicorn_render_parent_with_pk")
     context = {"view": view}
-    unicorn_node.render(Context(context))
+    html = unicorn_node.render(Context(context))
 
     assert (
-        unicorn_node.component_id
+        get_root_element(html).get("unicorn:id")
         == "test_unicorn_render_parent_with_pk:tests.templatetags.test_unicorn_render.FakeComponentKwargs:99"
     )
 
@@ -290,10 +289,10 @@ def test_unicorn_render_parent_with_model_id(settings):
     view = FakeComponentParent(component_name="test", component_id="test_unicorn_render_parent_with_model_id")
 
     context = {"view": view, "model": FakeModel()}
-    unicorn_node.render(Context(context))
+    html = unicorn_node.render(Context(context))
 
     assert (
-        unicorn_node.component_id
+        get_root_element(html).get("unicorn:id")
         == "test_unicorn_render_parent_with_model_id:tests.templatetags.test_unicorn_render.FakeComponentKwargs:178"
     )
 
@@ -311,10 +310,10 @@ def test_unicorn_render_parent_with_model_pk(settings):
     flavor = Flavor(pk=187)
 
     context = {"view": view, "model": flavor}
-    unicorn_node.render(Context(context))
+    html = unicorn_node.render(Context(context))
 
     assert (
-        unicorn_node.component_id
+        get_root_element(html).get("unicorn:id")
         == "test_unicorn_render_parent_with_model_pk:tests.templatetags.test_unicorn_render.FakeComponentKwargs:187"
     )
 
@@ -445,12 +444,10 @@ def test_unicorn_render_hash(settings):
     actual_checksum = root_element.attrib.get("unicorn:meta")
 
     # Calculate what the data checksum should be
-    frontend_context_variables = unicorn_node.view.get_frontend_context_variables()
-    frontend_context_variables_dict = orjson.loads(frontend_context_variables)
     expected_data_checksum = generate_component_checksum(
-        frontend_context_variables_dict,
-        component_id=unicorn_node.view.component_id,
-        component_name=unicorn_node.view.component_name,
+        orjson.loads(root_element.attrib["unicorn:data"]),
+        component_id=root_element.attrib["unicorn:id"],
+        component_name=root_element.attrib["unicorn:name"],
     )
 
     assert actual_checksum == expected_data_checksum
@@ -473,12 +470,10 @@ def test_unicorn_render_hash_append(settings):
     actual_checksum = root_element.attrib.get("unicorn:meta")
 
     # Calculate what the data checksum should be
-    frontend_context_variables = unicorn_node.view.get_frontend_context_variables()
-    frontend_context_variables_dict = orjson.loads(frontend_context_variables)
     expected_data_checksum = generate_component_checksum(
-        frontend_context_variables_dict,
-        component_id=unicorn_node.view.component_id,
-        component_name=unicorn_node.view.component_name,
+        orjson.loads(root_element.attrib["unicorn:data"]),
+        component_id=root_element.attrib["unicorn:id"],
+        component_name=root_element.attrib["unicorn:name"],
     )
 
     assert actual_checksum == expected_data_checksum
