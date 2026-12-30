@@ -98,7 +98,12 @@ autoapi_options = [
 ]
 autoapi_type = "python"
 autodoc_typehints = "signature"
-suppress_warnings = ["autoapi.python_import_resolution", "ref.python"]
+suppress_warnings = [
+    "autoapi.python_import_resolution",
+    "ref.python",
+    # Pygments does not support attributes with a `.`, e.g. `unicorn:model.defer`
+    "misc.highlighting_failure",
+]
 
 
 def skip_member(app, what, name, obj, skip, options):  # noqa: ARG001

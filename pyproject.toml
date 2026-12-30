@@ -68,6 +68,7 @@ Funding = "https://github.com/sponsors/adamghill"
 [tool.ruff]
 src = ["src"]
 exclude = ["example", "**/migrations/*"]
+force-exclude = true # Also when a file is passed by name, e.g. by an editor or a hook
 target-version = "py310"
 line-length = 120
 

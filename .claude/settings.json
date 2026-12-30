@@ -1,0 +1,50 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/../django-lib-conventions/.claude/hooks/guard.py\"; if [ -f \"$f\" ]; then python3 \"$f\" pre-edit; fi",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/../django-lib-conventions/.claude/hooks/guard.py\"; if [ -f \"$f\" ]; then python3 \"$f\" pre-bash; fi",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/../django-lib-conventions/.claude/hooks/guard.py\"; if [ -f \"$f\" ]; then python3 \"$f\" post-edit; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/../django-lib-conventions/.claude/hooks/guard.py\"; if [ -f \"$f\" ]; then python3 \"$f\" stop; fi",
+            "timeout": 180,
+            "statusMessage": "Running just lint and just type"
+          }
+        ]
+      }
+    ]
+  }
+}

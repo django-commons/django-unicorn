@@ -132,7 +132,6 @@ class SourceCheckboxView(UnicornView):
 ```
 
 The first argument to `call` is the name of the JavaScript function to call, which is `Unicorn.call`. The second argument is the name (or key) of the component to call. The third argument is the name of the method to call on that component.
-```
 
 ## Trigger Model Update
 
