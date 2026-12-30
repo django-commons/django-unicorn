@@ -1,3 +1,5 @@
+import copy
+
 import shortuuid
 from django import template
 from django.conf import settings
@@ -81,8 +83,6 @@ class UnicornNode(template.Node):
         self.args = args if args is not None else []
         self.kwargs = kwargs if kwargs is not None else {}
         self.unparseable_kwargs = unparseable_kwargs if unparseable_kwargs is not None else {}
-        self.component_key = ""
-        self.parent = None
 
     def render(self, context):
         request = None
@@ -98,7 +98,8 @@ class UnicornNode(template.Node):
             resolved_arg = template.Variable(value).resolve(context)
             resolved_args.append(resolved_arg)
 
-        resolved_kwargs = self.kwargs.copy()
+        # The values can be mutable, and compiled templates are shared between requests
+        resolved_kwargs = copy.deepcopy(self.kwargs)
 
         for key, value in self.unparseable_kwargs.items():
             try:
@@ -129,18 +130,22 @@ class UnicornNode(template.Node):
                     except template.VariableDoesNotExist:
                         pass
 
+        # Compiled templates are shared between requests, so nothing that belongs to a request can be stored on `self`
+        component_key = ""
+        parent = None
+
         if "key" in resolved_kwargs:
-            self.component_key = resolved_kwargs.pop("key")
+            component_key = resolved_kwargs.pop("key")
 
         if "parent" in resolved_kwargs:
-            self.parent = resolved_kwargs.pop("parent")
+            parent = resolved_kwargs.pop("parent")
         else:
             # if there is no explicit parent, but this node is rendering under an existing
             # unicorn template, set that as the parent
             try:
                 implicit_parent = template.Variable("unicorn.component").resolve(context)
                 if implicit_parent:
-                    self.parent = implicit_parent
+                    parent = implicit_parent
             except template.VariableDoesNotExist:
                 pass  # no implicit parent present
 
@@ -148,7 +153,7 @@ class UnicornNode(template.Node):
         # so that inline scripts can attach functions to it without errors
         unicorn_stub = ""
 
-        if not self.parent and not context.get("unicorn_stub_rendered"):
+        if not parent and not context.get("unicorn_stub_rendered"):
             unicorn_stub = mark_safe("<script>window.Unicorn = window.Unicorn || {};</script>\n")
             context["unicorn_stub_rendered"] = True
 
@@ -159,12 +164,12 @@ class UnicornNode(template.Node):
         except AttributeError as e:
             raise ComponentNotValidError(f"Component template is not valid: {self.component_name}.") from e
 
-        if self.parent:
+        if parent:
             # Child components use the parent for part of the `component_id`
-            component_id = f"{self.parent.component_id}:{component_name}"
+            component_id = f"{parent.component_id}:{component_name}"
 
-            if self.component_key:
-                component_id = f"{component_id}:{self.component_key}"
+            if component_key:
+                component_id = f"{component_id}:{component_key}"
             elif "id" in resolved_kwargs:
                 kwarg_id = resolved_kwargs["id"]
                 component_id = f"{component_id}:{kwarg_id}"
@@ -185,14 +190,11 @@ class UnicornNode(template.Node):
         else:
             component_id = shortuuid.uuid()[:8]
 
-        # Useful for unit test
-        self.component_id = component_id
-
-        self.view = UnicornView.create(
+        view = UnicornView.create(
             component_id=component_id,
             component_name=component_name,
-            component_key=self.component_key,
-            parent=self.parent,
+            component_key=component_key,
+            parent=parent,
             request=request,
             component_args=resolved_args,
             kwargs=resolved_kwargs,
@@ -202,7 +204,7 @@ class UnicornNode(template.Node):
         for c in context:
             extra_context.update(c)
 
-        rendered_component = self.view.render(init_js=True, extra_context=extra_context)
+        rendered_component = view.render(init_js=True, extra_context=extra_context)
 
         return unicorn_stub + rendered_component
 

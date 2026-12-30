@@ -106,10 +106,6 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 UNICORN = {
-    "SERIAL": {
-        "ENABLED": True,
-        "TIMEOUT": 5,
-    },
     "CACHE_ALIAS": "default",
     "MORPHER": {
         # "NAME": "alpine",

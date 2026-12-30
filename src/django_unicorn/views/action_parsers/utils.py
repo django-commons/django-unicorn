@@ -5,7 +5,12 @@ from django.db.models import QuerySet
 from django_unicorn.components import UnicornView
 from django_unicorn.decorators import timed
 from django_unicorn.errors import UnicornViewError
-from django_unicorn.property_access import check_property_access, is_javascript_excluded, validate_property_name
+from django_unicorn.property_access import (
+    check_property_access,
+    check_property_writable,
+    is_javascript_excluded,
+    validate_property_name,
+)
 from django_unicorn.signals import (
     component_property_resolved,
     component_property_updated,
@@ -49,6 +54,8 @@ def set_property_value(
     if is_javascript_excluded(component, property_name, property_value):
         raise UnicornViewError(f"'{property_name}' is not a valid property name")
 
+    check_property_writable(component, property_name, property_value)
+
     if not data:
         data = {}
 
@@ -85,7 +92,7 @@ def set_property_value(
                     component_or_field._set_property(
                         property_name_part,
                         property_value,
-                        call_updating_method=False,  # the updating method has already been called above
+                        call_updating_method=True,
                         call_updated_method=True,
                         call_resolved_method=call_resolved_method,
                     )

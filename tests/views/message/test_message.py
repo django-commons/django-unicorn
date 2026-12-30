@@ -201,6 +201,7 @@ def test_message_component_with_dash(client):
 
 
 def test_message_component_with_dot(client):
+    # `json` can always be imported; some Python builds do not include the `test` module
     data = {
         "data": {},
         "id": str(uuid4()),
@@ -208,10 +209,10 @@ def test_message_component_with_dot(client):
     }
 
     with pytest.raises(ComponentClassLoadError) as e:
-        post_signed_json(client, data, url="/message/test.dot")
+        post_signed_json(client, data, url="/message/json.dot")
 
-    expected = "django_unicorn.errors.ComponentClassLoadError: The component class 'test.dot' could not be loaded: \
-module 'test' has no attribute 'dot'"
+    expected = "django_unicorn.errors.ComponentClassLoadError: The component class 'json.dot' could not be loaded: \
+module 'json' has no attribute 'dot'"
     actual = e.exconly()
 
     assert actual == expected

@@ -168,7 +168,8 @@ def test_caching_components(settings):
     cache_full_tree(child3)
     request = MagicMock()
 
-    restored: UnicornView = restore_from_cache(child2.component_cache_key, request)
+    restored = restore_from_cache(child2.component_cache_key, request)
+    assert restored is not None
 
     restored_root = restored
     while restored_root.parent:

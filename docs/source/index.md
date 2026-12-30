@@ -49,7 +49,6 @@ pagination
 
 javascript
 caching
-queue-requests
 custom-morphers
 signals
 ```

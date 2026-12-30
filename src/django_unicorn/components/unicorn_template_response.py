@@ -8,6 +8,7 @@ from django.template.backends.django import Template
 from django.template.response import TemplateResponse
 from lxml import html
 
+from django_unicorn.cacher import cache_tree_after_render
 from django_unicorn.decorators import timed
 from django_unicorn.errors import (
     MissingComponentElementError,
@@ -192,6 +193,10 @@ class UnicornTemplateResponse(TemplateResponse):
 
     @timed
     def render(self):
+        with cache_tree_after_render():
+            return self._render()
+
+    def _render(self):
         response = super().render()
 
         if not self.component or not self.component.component_id:
@@ -247,7 +252,8 @@ class UnicornTemplateResponse(TemplateResponse):
         if get_minify_html_enabled():
             from htmlmin import minify  # noqa: PLC0415  # type: ignore
 
-            minified_html = minify(response.content.decode())
+            # Keep escaped characters because some elements, e.g. `noscript`, need them in attributes
+            minified_html = minify(response.content.decode(), convert_charrefs=False)
             if len(minified_html) < len(rendered_template):
                 response.content = minified_html
 

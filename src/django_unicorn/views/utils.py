@@ -6,7 +6,7 @@ from django.db.models import Model
 
 from django_unicorn.components import UnicornField, UnicornView
 from django_unicorn.decorators import timed
-from django_unicorn.property_access import is_data_attribute
+from django_unicorn.property_access import is_component_attribute, is_data_attribute
 from django_unicorn.typer import (
     cast_value,
     create_queryset,
@@ -43,8 +43,8 @@ def set_property_from_data(
         if not hasattr(component_or_field, name):
             return
 
-        # Defend against bulk data tampering overwriting private properties
-        if isinstance(component_or_field, UnicornView) and not component_or_field._is_public(name):
+        # Defend against bulk data tampering overwriting private properties or methods
+        if isinstance(component_or_field, UnicornView) and not is_component_attribute(component_or_field, name):
             return
     except ValueError:
         # Treat ValueError the same as a missing field because trying to access a many-to-many
@@ -103,9 +103,8 @@ def set_property_from_data(
 
         if hasattr(component_or_field, "_set_property"):
             # Can assume that `component_or_field` is a component
-            cast(UnicornView, component_or_field)._set_property(
-                name, value, call_updating_method=True, call_updated_method=False
-            )
+            # Do not call any hooks because this only restores the value that the component already had
+            cast(UnicornView, component_or_field)._set_property(name, value)
         else:
             setattr(component_or_field, name, value)
 
