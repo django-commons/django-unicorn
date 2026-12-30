@@ -2,150 +2,151 @@
 
 [Full report](https://htmlpreview.github.io/?https://github.com/django-commons/django-unicorn/blob/python-coverage-comment-action-data/htmlcov/index.html)
 
-| Name                                                                 |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
-|--------------------------------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
-| conftest.py                                                          |       21 |        2 |        4 |        2 |     84% |    82, 92 |
-| example/apps/\_\_init\_\_.py                                         |        0 |        0 |        0 |        0 |    100% |           |
-| example/apps/main/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
-| example/books/\_\_init\_\_.py                                        |        1 |        0 |        0 |        0 |    100% |           |
-| example/books/apps.py                                                |        3 |        0 |        0 |        0 |    100% |           |
-| example/books/models.py                                              |        9 |        0 |        0 |        0 |    100% |           |
-| example/coffee/\_\_init\_\_.py                                       |        1 |        0 |        0 |        0 |    100% |           |
-| example/coffee/apps.py                                               |        3 |        0 |        0 |        0 |    100% |           |
-| example/coffee/models.py                                             |       26 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/\_\_init\_\_.py                                  |        0 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/apps.py                                          |        6 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/cacher.py                                        |      157 |        1 |       68 |        2 |     99% |67, 230-\>227 |
-| src/django\_unicorn/call\_method\_parser.py                          |       94 |        0 |       30 |        1 |     99% |   33-\>51 |
-| src/django\_unicorn/checks.py                                        |       15 |        0 |        2 |        0 |    100% |           |
-| src/django\_unicorn/components/\_\_init\_\_.py                       |        5 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/components/fields.py                             |        3 |        1 |        0 |        0 |     67% |         7 |
-| src/django\_unicorn/components/mixins.py                             |        7 |        1 |        2 |        1 |     78% |        15 |
-| src/django\_unicorn/components/unicorn\_template\_response.py        |      132 |       10 |       52 |        7 |     91% |80, 95, 99, 126-128, 146, 221, 227, 234-235, 250-\>252, 284-\>287 |
-| src/django\_unicorn/components/unicorn\_view.py                      |      574 |       25 |      250 |       17 |     94% |118-\>121, 275-276, 308, 311-\>exit, 314, 317, 324-\>329, 326-\>325, 331-\>329, 386-387, 510-\>516, 524-\>527, 638-\>637, 685-686, 716, 745-754, 759, 819-\>822, 842-843, 905-\>900, 908-910, 999, 1109 |
-| src/django\_unicorn/components/updaters.py                           |       18 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/decorators.py                                    |       25 |        0 |       10 |        1 |     97% |   35-\>38 |
-| src/django\_unicorn/errors.py                                        |       26 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/management/commands/startunicorn.py              |      102 |        8 |       36 |        7 |     89% |40-41, 80, 99, 102, 117, 129, 173-\>177, 187 |
-| src/django\_unicorn/property\_access.py                              |      153 |       12 |       90 |        6 |     93% |24-25, 47, 53, 132-133, 153-155, 176-\>165, 230, 254, 267-\>259, 270-272 |
-| src/django\_unicorn/serializer.py                                    |      215 |       15 |      120 |        8 |     92% |31-32, 59-\>63, 84, 144-\>140, 184-186, 222, 251-255, 282-288, 340-\>exit, 469-\>468 |
-| src/django\_unicorn/settings.py                                      |       44 |        7 |       12 |        3 |     82% |25-\>28, 48-52, 55, 79-84 |
-| src/django\_unicorn/signals.py                                       |       13 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/templatetags/\_\_init\_\_.py                     |        0 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/templatetags/unicorn.py                          |      125 |        8 |       46 |        4 |     93% |26-\>29, 43, 50-51, 121, 128-131, 147-\>154, 184-\>187 |
-| src/django\_unicorn/typer.py                                         |      184 |       36 |       98 |       11 |     78% |9-10, 21-24, 39-49, 104-106, 110-113, 118-119, 142-\>150, 157-159, 163-\>170, 192-193, 223-\>230, 245-246, 255, 300-307, 311-\>317, 313-\>317, 318, 337-\>336 |
-| src/django\_unicorn/typing.py                                        |        5 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/urls.py                                          |        4 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/utils.py                                         |       98 |        9 |       34 |        6 |     89% |57-\>60, 63-\>67, 109, 126-130, 202-\>201, 205-208 |
-| src/django\_unicorn/views/\_\_init\_\_.py                            |       43 |        3 |        2 |        0 |     93% |      9-12 |
-| src/django\_unicorn/views/action.py                                  |       46 |        6 |        2 |        0 |     88% |22, 34, 47, 54, 61, 75 |
-| src/django\_unicorn/views/action\_parsers/\_\_init\_\_.py            |        0 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/views/action\_parsers/call\_method.py            |      141 |       12 |       64 |        8 |     89% |5-6, 29-34, 44, 53-\>59, 95, 125, 206, 221-\>195, 234-\>195, 257 |
-| src/django\_unicorn/views/action\_parsers/sync\_input.py             |       13 |        0 |        4 |        0 |    100% |           |
-| src/django\_unicorn/views/action\_parsers/utils.py                   |       85 |        0 |       50 |        0 |    100% |           |
-| src/django\_unicorn/views/authentication.py                          |       27 |        3 |       12 |        1 |     90% | 12-14, 24 |
-| src/django\_unicorn/views/message.py                                 |      135 |       21 |       58 |        9 |     81% |66, 69, 72, 125-133, 154, 181, 187-189, 192-194, 204-\>178, 222-223, 229-230 |
-| src/django\_unicorn/views/objects.py                                 |      101 |       55 |       40 |        0 |     41% |19-22, 25, 29-35, 44-90, 93, 105-116, 170-173 |
-| src/django\_unicorn/views/request.py                                 |       69 |        4 |       34 |        5 |     91% |44, 48, 63-\>66, 66-\>69, 95, 98 |
-| src/django\_unicorn/views/response.py                                |       90 |        5 |       36 |        6 |     91% |99, 152-\>205, 162, 173, 188, 208 |
-| src/django\_unicorn/views/utils.py                                   |       88 |        5 |       48 |        5 |     93% |19-20, 65-\>68, 79-\>exit, 96, 100-102, 147-\>152, 148-\>147 |
-| tests/\_\_init\_\_.py                                                |        0 |        0 |        0 |        0 |    100% |           |
-| tests/benchmarks/\_\_init\_\_.py                                     |        0 |        0 |        0 |        0 |    100% |           |
-| tests/benchmarks/serializer/\_\_init\_\_.py                          |        0 |        0 |        0 |        0 |    100% |           |
-| tests/benchmarks/serializer/test\_dumps.py                           |       53 |       19 |        0 |        0 |     64% |48-53, 57-79, 83-88, 92-118 |
-| tests/call\_method\_parser/test\_parse\_args.py                      |       96 |        0 |        0 |        0 |    100% |           |
-| tests/call\_method\_parser/test\_parse\_call\_method\_name.py        |       68 |        0 |        0 |        0 |    100% |           |
-| tests/call\_method\_parser/test\_parse\_kwarg.py                     |       44 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_attribute\_escaping.py                        |       28 |        0 |        2 |        0 |    100% |           |
-| tests/components/test\_class\_attributes.py                          |       70 |        1 |        0 |        0 |     99% |        31 |
-| tests/components/test\_component.py                                  |      292 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_convert\_to\_dash\_case.py                    |        5 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_convert\_to\_pascal\_case.py                  |        5 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_convert\_to\_snake\_case.py                   |        5 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_create.py                                     |       13 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_direct\_view.py                               |       68 |        0 |        2 |        0 |    100% |           |
-| tests/components/test\_get\_locations.py                             |       74 |        0 |        4 |        2 |     97% |15-\>19, 21-\>exit |
-| tests/components/test\_is\_html\_well\_formed.py                     |       37 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_issue\_236.py                                 |       32 |        0 |        2 |        1 |     97% | 32-\>exit |
-| tests/components/test\_issue\_650.py                                 |       27 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_issue\_668\_repro.py                          |       14 |        2 |        0 |        0 |     86% |     18-19 |
-| tests/components/test\_mount\_redirect.py                            |       32 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_mount\_redirect\_xss.py                       |       19 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_typer\_inheritance.py                         |       12 |        1 |        2 |        1 |     86% |        27 |
-| tests/components/test\_unicorn\_template\_response.py                |       58 |        0 |        0 |        0 |    100% |           |
-| tests/components/test\_unicorn\_template\_response\_recursion.py     |       30 |        0 |        2 |        1 |     97% |   54-\>57 |
-| tests/integration/test\_basic.py                                     |      111 |       87 |        0 |        0 |     22% |26-28, 36-63, 67-86, 90-112, 120-142, 146-161, 165-187, 195-202, 210-217, 225-232, 240-247, 251-254, 258-264 |
-| tests/management/\_\_init\_\_.py                                     |        0 |        0 |        0 |        0 |    100% |           |
-| tests/management/commands/\_\_init\_\_.py                            |        0 |        0 |        0 |        0 |    100% |           |
-| tests/management/commands/startunicorn/\_\_init\_\_.py               |        0 |        0 |        0 |        0 |    100% |           |
-| tests/management/commands/startunicorn/test\_handle.py               |      130 |        0 |        0 |        0 |    100% |           |
-| tests/security/test\_comprehensive\_security.py                      |      107 |        0 |       10 |        0 |    100% |           |
-| tests/security/test\_pickle\_vulnerability.py                        |       43 |        0 |        0 |        0 |    100% |           |
-| tests/serializer/test\_dumps.py                                      |      340 |        0 |        0 |        0 |    100% |           |
-| tests/serializer/test\_exclude\_field\_attributes.py                 |       24 |        0 |        0 |        0 |    100% |           |
-| tests/serializer/test\_model\_value.py                               |       32 |        0 |        0 |        0 |    100% |           |
-| tests/templatetags/test\_unicorn.py                                  |       15 |        0 |        0 |        0 |    100% |           |
-| tests/templatetags/test\_unicorn\_render.py                          |      275 |        0 |        8 |        4 |     99% |52-\>exit, 61-\>exit, 70-\>exit, 79-\>exit |
-| tests/templatetags/test\_unicorn\_scripts.py                         |       30 |        0 |        0 |        0 |    100% |           |
-| tests/test\_cacher.py                                                |      169 |        4 |       10 |        0 |     98% |134, 137, 256, 288 |
-| tests/test\_checks.py                                                |       52 |        0 |        0 |        0 |    100% |           |
-| tests/test\_model\_lifecycle.py                                      |       64 |        0 |        0 |        0 |    100% |           |
-| tests/test\_settings.py                                              |       40 |        0 |        4 |        2 |     95% |50-\>53, 71-\>exit |
-| tests/test\_signals.py                                               |      109 |        0 |        0 |        0 |    100% |           |
-| tests/test\_typer.py                                                 |      159 |        3 |        2 |        0 |     98% |18, 27, 59 |
-| tests/test\_utils.py                                                 |       60 |        2 |        0 |        0 |     97% |    52, 63 |
-| tests/urls.py                                                        |        8 |        0 |        0 |        0 |    100% |           |
-| tests/views/action\_parsers/\_\_init\_\_.py                          |        0 |        0 |        0 |        0 |    100% |           |
-| tests/views/action\_parsers/call\_method/\_\_init\_\_.py             |        0 |        0 |        0 |        0 |    100% |           |
-| tests/views/action\_parsers/call\_method/test\_call\_method\_name.py |      147 |        1 |        4 |        0 |     99% |        68 |
-| tests/views/action\_parsers/test\_security.py                        |       77 |        0 |        0 |        0 |    100% |           |
-| tests/views/action\_parsers/utils/\_\_init\_\_.py                    |        0 |        0 |        0 |        0 |    100% |           |
-| tests/views/action\_parsers/utils/test\_set\_property\_value.py      |       88 |        0 |        0 |        0 |    100% |           |
-| tests/views/fake\_components.py                                      |      131 |        5 |        4 |        2 |     95% |94, 121, 137, 174, 183 |
-| tests/views/fake\_components\_with\_broken\_import.py                |        4 |        3 |        0 |        0 |     25% |       3-7 |
-| tests/views/message/test\_call\_method.py                            |      180 |        0 |        2 |        0 |    100% |           |
-| tests/views/message/test\_calls.py                                   |       91 |        0 |       12 |        3 |     97% |111-\>110, 160-\>159, 178-\>177 |
-| tests/views/message/test\_child\_state\_propagation.py               |       65 |        1 |        8 |        1 |     97% |36-\>35, 40 |
-| tests/views/message/test\_get\_property\_value.py                    |       18 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_hash.py                                    |      115 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_inline\_template.py                        |       31 |        0 |        2 |        0 |    100% |           |
-| tests/views/message/test\_login\_required.py                         |      120 |        9 |        6 |        1 |     92% |29-30, 47, 107-108, 137-138, 155-156, 183-\>exit |
-| tests/views/message/test\_message.py                                 |       83 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_nested\_cache.py                           |      118 |        0 |        2 |        0 |    100% |           |
-| tests/views/message/test\_nested\_cache\_isolation.py                |       57 |        0 |        2 |        0 |    100% |           |
-| tests/views/message/test\_nested\_method\_call.py                    |       25 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_serial\_setting.py                         |       16 |        0 |        2 |        0 |    100% |           |
-| tests/views/message/test\_set\_property.py                           |       39 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_sync\_input.py                             |       13 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_target.py                                  |       73 |        0 |        2 |        1 |     99% |   50-\>53 |
-| tests/views/message/test\_toggle.py                                  |       20 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_type\_hints.py                             |       48 |        0 |        0 |        0 |    100% |           |
-| tests/views/message/test\_updating\_hook.py                          |       35 |        0 |        2 |        0 |    100% |           |
-| tests/views/message/utils.py                                         |       23 |        0 |        8 |        0 |    100% |           |
-| tests/views/test\_fk\_loading.py                                     |       30 |        2 |        4 |        2 |     88% |    20, 68 |
-| tests/views/test\_is\_component\_field\_model\_or\_unicorn\_field.py |       21 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_m2m\_overwriting.py                                |       28 |        1 |        4 |        2 |     91% |14, 18-\>exit |
-| tests/views/test\_process\_component\_request.py                     |       24 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_security\_chained\_calls.py                        |       31 |        1 |        0 |        0 |     97% |        22 |
-| tests/views/test\_security\_component\_identity.py                   |       53 |        1 |        0 |        0 |     98% |        32 |
-| tests/views/test\_security\_deep.py                                  |      323 |        6 |       20 |        1 |     98% |50, 53, 57, 73, 81, 84, 482-\>exit |
-| tests/views/test\_security\_javascript\_exclude.py                   |       70 |        1 |        0 |        0 |     99% |        40 |
-| tests/views/test\_security\_javascript\_writable.py                  |      124 |        1 |        0 |        0 |     99% |        46 |
-| tests/views/test\_security\_methods.py                               |       72 |        3 |        2 |        0 |     96% |21, 25, 29 |
-| tests/views/test\_security\_property\_access.py                      |      125 |        2 |        0 |        0 |     98% |    34, 46 |
-| tests/views/test\_security\_shared\_arguments.py                     |       40 |        0 |        2 |        0 |    100% |           |
-| tests/views/test\_security\_shared\_components.py                    |       79 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_unicorn\_dict.py                                   |       15 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_unicorn\_field.py                                  |       22 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_unicorn\_model.py                                  |       15 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_unicorn\_set\_property\_value.py                   |       38 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_unicorn\_view\_init.py                             |       36 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_unit\_views.py                                     |       66 |        0 |        0 |        0 |    100% |           |
-| tests/views/test\_utils\_set\_property\_fk.py                        |       38 |        0 |        0 |        0 |    100% |           |
-| tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
-| tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
-| tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **8810** |  **417** | **1340** |  **134** | **94%** |           |
+| Name                                                                   |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
+|----------------------------------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
+| conftest.py                                                            |       21 |        2 |        4 |        2 |     84% |    82, 92 |
+| example/apps/\_\_init\_\_.py                                           |        0 |        0 |        0 |        0 |    100% |           |
+| example/apps/main/\_\_init\_\_.py                                      |        0 |        0 |        0 |        0 |    100% |           |
+| example/books/\_\_init\_\_.py                                          |        1 |        0 |        0 |        0 |    100% |           |
+| example/books/apps.py                                                  |        3 |        0 |        0 |        0 |    100% |           |
+| example/books/models.py                                                |        9 |        0 |        0 |        0 |    100% |           |
+| example/coffee/\_\_init\_\_.py                                         |        1 |        0 |        0 |        0 |    100% |           |
+| example/coffee/apps.py                                                 |        3 |        0 |        0 |        0 |    100% |           |
+| example/coffee/models.py                                               |       26 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/apps.py                                            |        6 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/cacher.py                                          |      157 |        1 |       68 |        2 |     99% |67, 230-\>227 |
+| src/django\_unicorn/call\_method\_parser.py                            |       94 |        0 |       30 |        1 |     99% |   33-\>51 |
+| src/django\_unicorn/checks.py                                          |       15 |        0 |        2 |        0 |    100% |           |
+| src/django\_unicorn/components/\_\_init\_\_.py                         |        5 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/components/fields.py                               |        3 |        1 |        0 |        0 |     67% |         7 |
+| src/django\_unicorn/components/mixins.py                               |        7 |        1 |        2 |        1 |     78% |        15 |
+| src/django\_unicorn/components/unicorn\_template\_response.py          |      132 |       10 |       52 |        7 |     91% |80, 95, 99, 126-128, 146, 221, 227, 234-235, 250-\>252, 284-\>287 |
+| src/django\_unicorn/components/unicorn\_view.py                        |      574 |       25 |      250 |       17 |     94% |118-\>121, 275-276, 308, 311-\>exit, 314, 317, 324-\>329, 326-\>325, 331-\>329, 386-387, 510-\>516, 524-\>527, 638-\>637, 685-686, 716, 745-754, 759, 819-\>822, 842-843, 905-\>900, 908-910, 999, 1109 |
+| src/django\_unicorn/components/updaters.py                             |       18 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/decorators.py                                      |       25 |        0 |       10 |        1 |     97% |   35-\>38 |
+| src/django\_unicorn/errors.py                                          |       26 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/management/commands/startunicorn.py                |      102 |        8 |       36 |        7 |     89% |40-41, 80, 99, 102, 117, 129, 173-\>177, 187 |
+| src/django\_unicorn/property\_access.py                                |      157 |       12 |       92 |        6 |     93% |24-25, 57, 63, 142-143, 166-168, 189-\>178, 243, 267, 280-\>272, 283-285 |
+| src/django\_unicorn/serializer.py                                      |      215 |       15 |      120 |        8 |     92% |31-32, 59-\>63, 84, 144-\>140, 184-186, 222, 251-255, 282-288, 340-\>exit, 469-\>468 |
+| src/django\_unicorn/settings.py                                        |       44 |        7 |       12 |        3 |     82% |25-\>28, 48-52, 55, 79-84 |
+| src/django\_unicorn/signals.py                                         |       13 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/templatetags/\_\_init\_\_.py                       |        0 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/templatetags/unicorn.py                            |      125 |        8 |       46 |        4 |     93% |26-\>29, 43, 50-51, 121, 128-131, 147-\>154, 184-\>187 |
+| src/django\_unicorn/typer.py                                           |      184 |       36 |       98 |       11 |     78% |9-10, 21-24, 39-49, 104-106, 110-113, 118-119, 142-\>150, 157-159, 163-\>170, 192-193, 223-\>230, 245-246, 255, 300-307, 311-\>317, 313-\>317, 318, 337-\>336 |
+| src/django\_unicorn/typing.py                                          |        5 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/urls.py                                            |        4 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/utils.py                                           |       98 |        9 |       34 |        6 |     89% |57-\>60, 63-\>67, 109, 126-130, 202-\>201, 205-208 |
+| src/django\_unicorn/views/\_\_init\_\_.py                              |       43 |        3 |        2 |        0 |     93% |      9-12 |
+| src/django\_unicorn/views/action.py                                    |       46 |        6 |        2 |        0 |     88% |22, 34, 47, 54, 61, 75 |
+| src/django\_unicorn/views/action\_parsers/\_\_init\_\_.py              |        0 |        0 |        0 |        0 |    100% |           |
+| src/django\_unicorn/views/action\_parsers/call\_method.py              |      141 |       12 |       64 |        8 |     89% |5-6, 29-34, 44, 53-\>59, 95, 125, 206, 221-\>195, 234-\>195, 257 |
+| src/django\_unicorn/views/action\_parsers/sync\_input.py               |       13 |        0 |        4 |        0 |    100% |           |
+| src/django\_unicorn/views/action\_parsers/utils.py                     |       87 |        1 |       52 |        1 |     99% |       172 |
+| src/django\_unicorn/views/authentication.py                            |       27 |        3 |       12 |        1 |     90% | 12-14, 24 |
+| src/django\_unicorn/views/message.py                                   |      135 |       21 |       58 |        9 |     81% |66, 69, 72, 125-133, 154, 181, 187-189, 192-194, 204-\>178, 222-223, 229-230 |
+| src/django\_unicorn/views/objects.py                                   |      101 |       55 |       40 |        0 |     41% |19-22, 25, 29-35, 44-90, 93, 105-116, 170-173 |
+| src/django\_unicorn/views/request.py                                   |       69 |        4 |       34 |        5 |     91% |44, 48, 63-\>66, 66-\>69, 95, 98 |
+| src/django\_unicorn/views/response.py                                  |       90 |        5 |       36 |        6 |     91% |99, 152-\>205, 162, 173, 188, 208 |
+| src/django\_unicorn/views/utils.py                                     |       88 |        5 |       48 |        5 |     93% |19-20, 65-\>68, 79-\>exit, 96, 100-102, 147-\>152, 148-\>147 |
+| tests/\_\_init\_\_.py                                                  |        0 |        0 |        0 |        0 |    100% |           |
+| tests/benchmarks/\_\_init\_\_.py                                       |        0 |        0 |        0 |        0 |    100% |           |
+| tests/benchmarks/serializer/\_\_init\_\_.py                            |        0 |        0 |        0 |        0 |    100% |           |
+| tests/benchmarks/serializer/test\_dumps.py                             |       53 |       19 |        0 |        0 |     64% |48-53, 57-79, 83-88, 92-118 |
+| tests/call\_method\_parser/test\_parse\_args.py                        |       96 |        0 |        0 |        0 |    100% |           |
+| tests/call\_method\_parser/test\_parse\_call\_method\_name.py          |       68 |        0 |        0 |        0 |    100% |           |
+| tests/call\_method\_parser/test\_parse\_kwarg.py                       |       44 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_attribute\_escaping.py                          |       28 |        0 |        2 |        0 |    100% |           |
+| tests/components/test\_class\_attributes.py                            |       70 |        1 |        0 |        0 |     99% |        31 |
+| tests/components/test\_component.py                                    |      292 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_convert\_to\_dash\_case.py                      |        5 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_convert\_to\_pascal\_case.py                    |        5 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_convert\_to\_snake\_case.py                     |        5 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_create.py                                       |       13 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_direct\_view.py                                 |       68 |        0 |        2 |        0 |    100% |           |
+| tests/components/test\_get\_locations.py                               |       74 |        0 |        4 |        2 |     97% |15-\>19, 21-\>exit |
+| tests/components/test\_is\_html\_well\_formed.py                       |       37 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_issue\_236.py                                   |       32 |        0 |        2 |        1 |     97% | 32-\>exit |
+| tests/components/test\_issue\_650.py                                   |       27 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_issue\_668\_repro.py                            |       14 |        2 |        0 |        0 |     86% |     18-19 |
+| tests/components/test\_mount\_redirect.py                              |       32 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_mount\_redirect\_xss.py                         |       19 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_typer\_inheritance.py                           |       12 |        1 |        2 |        1 |     86% |        27 |
+| tests/components/test\_unicorn\_template\_response.py                  |       58 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_unicorn\_template\_response\_recursion.py       |       30 |        0 |        2 |        1 |     97% |   54-\>57 |
+| tests/integration/test\_basic.py                                       |      111 |       87 |        0 |        0 |     22% |26-28, 36-63, 67-86, 90-112, 120-142, 146-161, 165-187, 195-202, 210-217, 225-232, 240-247, 251-254, 258-264 |
+| tests/management/\_\_init\_\_.py                                       |        0 |        0 |        0 |        0 |    100% |           |
+| tests/management/commands/\_\_init\_\_.py                              |        0 |        0 |        0 |        0 |    100% |           |
+| tests/management/commands/startunicorn/\_\_init\_\_.py                 |        0 |        0 |        0 |        0 |    100% |           |
+| tests/management/commands/startunicorn/test\_handle.py                 |      130 |        0 |        0 |        0 |    100% |           |
+| tests/security/test\_comprehensive\_security.py                        |      107 |        0 |       10 |        0 |    100% |           |
+| tests/security/test\_pickle\_vulnerability.py                          |       43 |        0 |        0 |        0 |    100% |           |
+| tests/serializer/test\_dumps.py                                        |      340 |        0 |        0 |        0 |    100% |           |
+| tests/serializer/test\_exclude\_field\_attributes.py                   |       24 |        0 |        0 |        0 |    100% |           |
+| tests/serializer/test\_model\_value.py                                 |       32 |        0 |        0 |        0 |    100% |           |
+| tests/templatetags/test\_unicorn.py                                    |       15 |        0 |        0 |        0 |    100% |           |
+| tests/templatetags/test\_unicorn\_render.py                            |      275 |        0 |        8 |        4 |     99% |52-\>exit, 61-\>exit, 70-\>exit, 79-\>exit |
+| tests/templatetags/test\_unicorn\_scripts.py                           |       30 |        0 |        0 |        0 |    100% |           |
+| tests/test\_cacher.py                                                  |      169 |        4 |       10 |        0 |     98% |134, 137, 256, 288 |
+| tests/test\_checks.py                                                  |       52 |        0 |        0 |        0 |    100% |           |
+| tests/test\_model\_lifecycle.py                                        |       64 |        0 |        0 |        0 |    100% |           |
+| tests/test\_settings.py                                                |       40 |        0 |        4 |        2 |     95% |50-\>53, 71-\>exit |
+| tests/test\_signals.py                                                 |      109 |        0 |        0 |        0 |    100% |           |
+| tests/test\_typer.py                                                   |      159 |        3 |        2 |        0 |     98% |18, 27, 59 |
+| tests/test\_utils.py                                                   |       60 |        2 |        0 |        0 |     97% |    52, 63 |
+| tests/urls.py                                                          |        8 |        0 |        0 |        0 |    100% |           |
+| tests/views/action\_parsers/\_\_init\_\_.py                            |        0 |        0 |        0 |        0 |    100% |           |
+| tests/views/action\_parsers/call\_method/\_\_init\_\_.py               |        0 |        0 |        0 |        0 |    100% |           |
+| tests/views/action\_parsers/call\_method/test\_call\_method\_name.py   |      147 |        1 |        4 |        0 |     99% |        68 |
+| tests/views/action\_parsers/test\_security.py                          |       77 |        0 |        0 |        0 |    100% |           |
+| tests/views/action\_parsers/utils/\_\_init\_\_.py                      |        0 |        0 |        0 |        0 |    100% |           |
+| tests/views/action\_parsers/utils/test\_set\_property\_value.py        |       88 |        0 |        0 |        0 |    100% |           |
+| tests/views/action\_parsers/utils/test\_set\_property\_value\_empty.py |       40 |        0 |        0 |        0 |    100% |           |
+| tests/views/fake\_components.py                                        |      131 |        5 |        4 |        2 |     95% |94, 121, 137, 174, 183 |
+| tests/views/fake\_components\_with\_broken\_import.py                  |        4 |        3 |        0 |        0 |     25% |       3-7 |
+| tests/views/message/test\_call\_method.py                              |      180 |        0 |        2 |        0 |    100% |           |
+| tests/views/message/test\_calls.py                                     |       91 |        0 |       12 |        3 |     97% |111-\>110, 160-\>159, 178-\>177 |
+| tests/views/message/test\_child\_state\_propagation.py                 |       65 |        1 |        8 |        1 |     97% |36-\>35, 40 |
+| tests/views/message/test\_get\_property\_value.py                      |       18 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_hash.py                                      |      115 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_inline\_template.py                          |       31 |        0 |        2 |        0 |    100% |           |
+| tests/views/message/test\_login\_required.py                           |      120 |        9 |        6 |        1 |     92% |29-30, 47, 107-108, 137-138, 155-156, 183-\>exit |
+| tests/views/message/test\_message.py                                   |       83 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_nested\_cache.py                             |      118 |        0 |        2 |        0 |    100% |           |
+| tests/views/message/test\_nested\_cache\_isolation.py                  |       57 |        0 |        2 |        0 |    100% |           |
+| tests/views/message/test\_nested\_method\_call.py                      |       25 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_serial\_setting.py                           |       16 |        0 |        2 |        0 |    100% |           |
+| tests/views/message/test\_set\_property.py                             |       39 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_sync\_input.py                               |       13 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_target.py                                    |       73 |        0 |        2 |        1 |     99% |   50-\>53 |
+| tests/views/message/test\_toggle.py                                    |       20 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_type\_hints.py                               |       48 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_updating\_hook.py                            |       35 |        0 |        2 |        0 |    100% |           |
+| tests/views/message/utils.py                                           |       23 |        0 |        8 |        0 |    100% |           |
+| tests/views/test\_fk\_loading.py                                       |       30 |        2 |        4 |        2 |     88% |    20, 68 |
+| tests/views/test\_is\_component\_field\_model\_or\_unicorn\_field.py   |       21 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_m2m\_overwriting.py                                  |       28 |        1 |        4 |        2 |     91% |14, 18-\>exit |
+| tests/views/test\_process\_component\_request.py                       |       24 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_security\_chained\_calls.py                          |       31 |        1 |        0 |        0 |     97% |        22 |
+| tests/views/test\_security\_component\_identity.py                     |       53 |        1 |        0 |        0 |     98% |        32 |
+| tests/views/test\_security\_deep.py                                    |      323 |        6 |       20 |        1 |     98% |50, 53, 57, 73, 81, 84, 482-\>exit |
+| tests/views/test\_security\_javascript\_exclude.py                     |       70 |        1 |        0 |        0 |     99% |        40 |
+| tests/views/test\_security\_javascript\_writable.py                    |      124 |        1 |        0 |        0 |     99% |        46 |
+| tests/views/test\_security\_methods.py                                 |       72 |        3 |        2 |        0 |     96% |21, 25, 29 |
+| tests/views/test\_security\_property\_access.py                        |      125 |        2 |        0 |        0 |     98% |    34, 46 |
+| tests/views/test\_security\_shared\_arguments.py                       |       40 |        0 |        2 |        0 |    100% |           |
+| tests/views/test\_security\_shared\_components.py                      |       79 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_unicorn\_dict.py                                     |       15 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_unicorn\_field.py                                    |       22 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_unicorn\_model.py                                    |       15 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_unicorn\_set\_property\_value.py                     |       38 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_unicorn\_view\_init.py                               |       36 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_unit\_views.py                                       |       66 |        0 |        0 |        0 |    100% |           |
+| tests/views/test\_utils\_set\_property\_fk.py                          |       38 |        0 |        0 |        0 |    100% |           |
+| tests/views/utils/\_\_init\_\_.py                                      |        0 |        0 |        0 |        0 |    100% |           |
+| tests/views/utils/test\_construct\_model.py                            |       47 |       10 |        0 |        0 |     79% |     44-60 |
+| tests/views/utils/test\_set\_property\_from\_data.py                   |      139 |        2 |        0 |        0 |     99% |     29-30 |
+| **TOTAL**                                                              | **8856** |  **418** | **1344** |  **135** | **94%** |           |
 
 
 ## Setup coverage badge
