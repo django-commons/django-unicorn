@@ -14,13 +14,13 @@
 | example/coffee/apps.py                                               |        3 |        0 |        0 |        0 |    100% |           |
 | example/coffee/models.py                                             |       26 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/\_\_init\_\_.py                                  |        0 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/cacher.py                                        |      106 |        1 |       44 |        1 |     99% |        59 |
+| src/django\_unicorn/cacher.py                                        |      155 |        1 |       66 |        2 |     99% |67, 230-\>227 |
 | src/django\_unicorn/call\_method\_parser.py                          |       80 |        0 |       24 |        1 |     99% |   31-\>49 |
 | src/django\_unicorn/components/\_\_init\_\_.py                       |        5 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/components/fields.py                             |        3 |        1 |        0 |        0 |     67% |         7 |
 | src/django\_unicorn/components/mixins.py                             |        7 |        1 |        2 |        1 |     78% |        15 |
-| src/django\_unicorn/components/unicorn\_template\_response.py        |      119 |       10 |       50 |        7 |     90% |75, 90, 94, 121-123, 141, 198, 204, 211-212, 227-\>229, 251-\>254 |
-| src/django\_unicorn/components/unicorn\_view.py                      |      543 |       32 |      238 |       21 |     92% |111-\>114, 214, 268-269, 301, 304-\>exit, 307, 310, 317-\>322, 319-\>318, 324-\>322, 348-349, 472-\>478, 486-\>489, 503-506, 534-535, 587-\>586, 634-635, 665, 694-703, 708, 768-\>771, 791-792, 844-\>839, 847-849, 938, 1066-1067, 1172-\>1175, 1175-\>1183 |
+| src/django\_unicorn/components/unicorn\_template\_response.py        |      123 |       10 |       50 |        7 |     90% |76, 91, 95, 122-124, 142, 203, 209, 216-217, 232-\>234, 256-\>259 |
+| src/django\_unicorn/components/unicorn\_view.py                      |      543 |       28 |      238 |       21 |     93% |111-\>114, 214, 268-269, 301, 304-\>exit, 307, 310, 317-\>322, 319-\>318, 324-\>322, 348-349, 472-\>478, 486-\>489, 503-506, 587-\>586, 634-635, 665, 694-703, 708, 768-\>771, 791-792, 844-\>839, 847-849, 938, 1068-\>1067, 1174-\>1177, 1177-\>1185 |
 | src/django\_unicorn/components/updaters.py                           |       18 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/decorators.py                                    |       25 |        0 |       10 |        1 |     97% |   35-\>38 |
 | src/django\_unicorn/errors.py                                        |       26 |        0 |        0 |        0 |    100% |           |
@@ -105,6 +105,7 @@
 | tests/views/message/test\_inline\_template.py                        |       31 |        0 |        2 |        0 |    100% |           |
 | tests/views/message/test\_login\_required.py                         |      103 |       10 |        4 |        1 |     90% |28-29, 46, 57, 106-107, 136-137, 154-155, 182-\>exit |
 | tests/views/message/test\_message.py                                 |       83 |        0 |        0 |        0 |    100% |           |
+| tests/views/message/test\_nested\_cache.py                           |      118 |        0 |        2 |        0 |    100% |           |
 | tests/views/message/test\_nested\_method\_call.py                    |       25 |        0 |        0 |        0 |    100% |           |
 | tests/views/message/test\_set\_property.py                           |       39 |        0 |        0 |        0 |    100% |           |
 | tests/views/message/test\_sync\_input.py                             |       13 |        0 |        0 |        0 |    100% |           |
@@ -130,7 +131,7 @@
 | tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **7951** |  **589** | **1240** |  **142** | **91%** |           |
+| **TOTAL**                                                            | **8122** |  **585** | **1264** |  **143** | **91%** |           |
 
 
 ## Setup coverage badge
