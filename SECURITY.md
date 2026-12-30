@@ -6,8 +6,8 @@ The following versions of Django Unicorn are currently supported for security up
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 0.68.x  | ✅ Fully supported |
-| < 0.68  | ❌ Not supported   |
+| 0.69.x  | ✅ Fully supported |
+| < 0.69  | ❌ Not supported   |
 
 Only the latest release receives security updates. Please upgrade to the most recent version to receive fixes.
 

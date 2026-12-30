@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.69.0
+
+This is a security release. It keeps component state separate between users and restricts which model fields the browser can change. Upgrading is strongly recommended for all installations.
 
 **Security**
 - Create a new component id for every request to a direct view. The id used to be created when the urls were loaded, so every visitor shared the same cached component.
@@ -29,6 +31,12 @@ Upgrading changes a few behaviours that an application may rely on:
 
 **Fixes**
 - Call `updating_{property_name}` with the new value when a property is changed from the browser. It was called with the existing value for every request instead, so it could not be used to reject a value.
+- Render components with an inline template, e.g. `Meta.template_html`, after they are restored from the cache. Any action on them could raise `ImproperlyConfigured` [#845](https://github.com/adamghill/django-unicorn/pull/845).
+- Cache the new template arguments of a child component when its parent renders again [#846](https://github.com/adamghill/django-unicorn/pull/846).
+- Do not raise an error when the parent or a child of a component is no longer in the cache [#846](https://github.com/adamghill/django-unicorn/pull/846).
+
+**Performance**
+- Cache nested components once per render, instead of caching the whole tree again for every child component [#846](https://github.com/adamghill/django-unicorn/pull/846).
 
 **Removed**
 - Remove the experimental `SERIAL` setting which queued requests to the same component. It did not reliably prevent race conditions. The setting is ignored, and a warning is logged if it is still enabled.
