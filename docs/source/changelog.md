@@ -14,6 +14,9 @@
 An application that uses an excluded list, dictionary or set on the component class to share values between visitors on purpose needs to move it to the module instead.
 ```
 
+**Performance**
+- Update the page up to 3 times faster after a response, and initialize components faster. An object was created for every ancestor of every element in a component. Memory that was kept for elements with a `unicorn:key` or `unicorn:model` after every update is also released [#NUM](https://github.com/adamghill/django-unicorn/pull/NUM).
+
 ## 0.70.0
 
 **Features**

@@ -8,6 +8,7 @@ import { components, lifecycleEvents } from "./store.js";
 import { send } from "./messageSender.js";
 import {
   $,
+  hasUnicornAttribute,
   hasValue,
   isEmpty,
   isFunction,
@@ -51,7 +52,8 @@ export class Component {
 
     this.actionEvents = {};
     this.attachedEventTypes = [];
-    this.attachedModelEvents = [];
+    // Elements which already have a model event listener. Weak so that removed elements are not kept in memory.
+    this.attachedModelEls = new WeakSet();
 
     this.init();
     this.initHistoryState();
@@ -188,6 +190,7 @@ export class Component {
     this.modelEls = [];
     this.loadingEls = [];
     this.dirtyEls = [];
+    this.keyEls = [];
     this.visibilityEls = [];
 
     try {
@@ -199,12 +202,16 @@ export class Component {
             return;
           }
 
+          if (!hasUnicornAttribute(el)) {
+            return;
+          }
+
           const element = new Element(el);
 
           if (element.isUnicorn) {
             if (hasValue(element.model)) {
-              if (!this.attachedModelEvents.some((e) => e.isSame(element))) {
-                this.attachedModelEvents.push(element);
+              if (!this.attachedModelEls.has(el)) {
+                this.attachedModelEls.add(el);
                 addModelEventListener(this, element);
 
                 // If a model is lazy, also add an event listener for input for dirty states
@@ -214,9 +221,7 @@ export class Component {
                 }
               }
 
-              if (!this.modelEls.some((e) => e.isSame(element))) {
-                this.modelEls.push(element);
-              }
+              this.modelEls.push(element);
             } else if (hasValue(element.loading)) {
               this.loadingEls.push(element);
 
