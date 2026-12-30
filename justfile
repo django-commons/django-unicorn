@@ -5,6 +5,8 @@ src := "src/django_unicorn"
 
 # Set up a new clone: Python and npm packages, and the git hooks
 sync:
+    # Some of the locked packages do not have a wheel for the latest Python yet
+    [ -d .venv ] || uv venv --python 3.12
     uv sync --all-extras
     npm ci
     uv run --all-extras pre-commit install
@@ -59,8 +61,9 @@ js-install:
     npm install
 
 # Run Python unit tests
+[positional-arguments]
 test-python *args:
-    uv run --all-extras pytest -m 'not slow and not playwright' {{ args }}
+    uv run --all-extras pytest -m 'not slow and not playwright' "$@"
 
 # Run Python unit tests with benchmarks
 test-python-benchmarks:
@@ -99,9 +102,11 @@ test-e2e-install:
     uv run --all-extras playwright install chromium
 
 # Run e2e tests; this starts its own server and uses a separate database
+[positional-arguments]
 test-e2e *args:
-    uv run --all-extras pytest -c tests/integration/pytest.toml tests/integration {{ args }}
+    uv run --all-extras pytest -c tests/integration/pytest.toml tests/integration "$@"
 
 # Run e2e tests with headed browser
+[positional-arguments]
 test-e2e-headed *args:
-    just test-e2e --headed {{ args }}
+    just test-e2e --headed "$@"
