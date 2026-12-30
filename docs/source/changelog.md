@@ -4,6 +4,7 @@
 
 **Fixes**
 - Copy lists, dictionaries, sets, models and other data objects defined on the component class for each instance when they are in `Meta.exclude` or `Meta.javascript_exclude`. They were still shared, so a change for one visitor was visible to every other visitor [#852](https://github.com/adamghill/django-unicorn/pull/852).
+- Run the query of a `QuerySet` that is defined on the component class for every request when it is in `Meta.exclude` or `Meta.javascript_exclude`. The first result was used for every visitor until the process restarted.
 
 ```{warning}
 An application that uses an excluded list, dictionary or set on the component class to share values between visitors on purpose needs to move it to the module instead.

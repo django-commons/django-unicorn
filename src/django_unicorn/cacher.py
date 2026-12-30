@@ -78,11 +78,19 @@ class CacheableComponent:
 
             # Strip Django Form instances before pickling — forms contain unpicklable
             # references (e.g. lazily-bound validators) and are only needed for rendering.
-            form_attributes: dict = {}
+            removed_attributes: dict = {}
             for attr_name, attr_val in list(vars(component).items()):
                 if isinstance(attr_val, BaseForm):
-                    form_attributes[attr_name] = attr_val
+                    removed_attributes[attr_name] = attr_val
                     setattr(component, attr_name, None)
+
+            # Remove every `QuerySet` that is still the one from the class because pickling it would run the query
+            class_querysets = vars(component).pop("_class_querysets", {})
+            removed_attributes["_class_querysets"] = class_querysets
+
+            for attr_name, queryset in class_querysets.items():
+                if vars(component).get(attr_name) is queryset:
+                    removed_attributes[attr_name] = vars(component).pop(attr_name)
 
             self._state[component.component_id] = (
                 component,
@@ -91,7 +99,7 @@ class CacheableComponent:
                 component.parent,
                 component.children.copy(),
                 template_name,
-                form_attributes,
+                removed_attributes,
             )
 
             if component.parent:
@@ -127,14 +135,22 @@ class CacheableComponent:
         return self
 
     def __exit__(self, *args):
-        for component, request, extra_context, parent, children, template_name, form_attributes in self._state.values():
+        for (
+            component,
+            request,
+            extra_context,
+            parent,
+            children,
+            template_name,
+            removed_attributes,
+        ) in self._state.values():
             component.request = request
             component.parent = parent
             component.children = children
             component.template_name = template_name
 
-            # Restore any form instances that were stripped before pickling
-            for attr_name, attr_val in form_attributes.items():
+            # Restore anything that was stripped before pickling
+            for attr_name, attr_val in removed_attributes.items():
                 setattr(component, attr_name, attr_val)
 
             # Re-create the template_name `Template` object if it is `None`
@@ -296,6 +312,7 @@ def restore_from_cache(
                 # A `Template` is removed before the component is cached because it can't be pickled
                 current._set_default_template_name()
 
+            current._set_class_querysets()
             current._validate_called = False
             current.calls = []
 
