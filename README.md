@@ -33,10 +33,10 @@
 | src/django\_unicorn/signals.py                                       |       13 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/templatetags/\_\_init\_\_.py                     |        0 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/templatetags/unicorn.py                          |      125 |        8 |       46 |        4 |     93% |26-\>29, 43, 50-51, 121, 128-131, 147-\>154, 184-\>187 |
-| src/django\_unicorn/typer.py                                         |      192 |       38 |      102 |       12 |     78% |10-11, 22-25, 40-50, 107-111, 140-\>148, 155-157, 161-\>168, 190-191, 221-\>228, 238-244, 259-260, 269, 314-321, 325-\>331, 327-\>331, 332, 351-\>350 |
+| src/django\_unicorn/typer.py                                         |      184 |       36 |       98 |       11 |     78% |9-10, 21-24, 39-49, 104-106, 110-113, 118-119, 142-\>150, 157-159, 163-\>170, 192-193, 223-\>230, 245-246, 255, 300-307, 311-\>317, 313-\>317, 318, 337-\>336 |
 | src/django\_unicorn/typing.py                                        |        5 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/urls.py                                          |        4 |        0 |        0 |        0 |    100% |           |
-| src/django\_unicorn/utils.py                                         |       95 |        9 |       34 |        6 |     88% |56-\>59, 62-\>66, 108, 125-129, 196-\>195, 199-202 |
+| src/django\_unicorn/utils.py                                         |       98 |        9 |       34 |        6 |     89% |57-\>60, 63-\>67, 109, 126-130, 202-\>201, 205-208 |
 | src/django\_unicorn/views/\_\_init\_\_.py                            |       43 |        3 |        2 |        0 |     93% |      9-12 |
 | src/django\_unicorn/views/action.py                                  |       46 |        6 |        2 |        0 |     88% |22, 34, 47, 54, 61, 75 |
 | src/django\_unicorn/views/action\_parsers/\_\_init\_\_.py            |        0 |        0 |        0 |        0 |    100% |           |
@@ -92,7 +92,7 @@
 | tests/test\_model\_lifecycle.py                                      |       64 |        0 |        0 |        0 |    100% |           |
 | tests/test\_settings.py                                              |       40 |        0 |        4 |        2 |     95% |50-\>53, 71-\>exit |
 | tests/test\_signals.py                                               |      109 |        0 |        0 |        0 |    100% |           |
-| tests/test\_typer.py                                                 |      129 |        2 |        0 |        0 |     98% |    14, 23 |
+| tests/test\_typer.py                                                 |      159 |        3 |        2 |        0 |     98% |18, 27, 59 |
 | tests/test\_utils.py                                                 |       60 |        2 |        0 |        0 |     97% |    52, 63 |
 | tests/urls.py                                                        |        8 |        0 |        0 |        0 |    100% |           |
 | tests/views/action\_parsers/\_\_init\_\_.py                          |        0 |        0 |        0 |        0 |    100% |           |
@@ -145,7 +145,7 @@
 | tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **8785** |  **418** | **1342** |  **135** | **94%** |           |
+| **TOTAL**                                                            | **8810** |  **417** | **1340** |  **134** | **94%** |           |
 
 
 ## Setup coverage badge
