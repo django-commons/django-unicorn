@@ -37,8 +37,6 @@ Automatically handled field types:
 
 Be careful when using a default mutable class variables, namely `list`, `dictionary`, and objects. As mentioned in [A Word About Names and Objects](https://docs.python.org/3.8/tutorial/classes.html#tut-object) defining a mutable default for a class variable can have subtle and unexpected consequences.
 
-Since 0.69.0, `Unicorn` copies class variables for each component instance. However, variables in [`Meta.exclude`](views.md#exclude) or [`Meta.javascript_exclude`](views.md#javascript_exclude) are not copied, so every visitor shares them. In older versions, that happens for all class variables.
-
 ```python
 # sentence.py
 from django_unicorn.components import UnicornView
@@ -47,9 +45,6 @@ from django_unicorn.components import UnicornView
 class SentenceView(UnicornView):
     words: list[str] = []  # all SentenceView instances will share a reference to one list in memory
     word_counts: dict[str, int] = {}  # all SentenceView instances will share a reference to one dictionary in memory
-
-    class Meta:
-        javascript_exclude = ("words", "word_counts")
 
     def add_word(self, word: str):
         ...

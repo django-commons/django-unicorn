@@ -24,7 +24,7 @@ A reactive component framework for Django: components are Python classes with Dj
 ## Rules
 
 - **Everything in a message is untrusted**, including the parts covered by the checksum, because `syncInput` changes data after the checksum is validated. Go through `property_access.py` to follow a property name from the browser, and check every part of a dotted name.
-- **Component state is per visitor.** Class attributes are copied for each instance, except those in `Meta.exclude` or `Meta.javascript_exclude`, which every visitor shares. Set lists, dictionaries and objects in `mount()`. Never keep a component or a request on something shared by the process, e.g. a compiled template or a module-level cache.
+- **Component state is per visitor.** Set lists, dictionaries and objects in `mount()`. Never keep a component or a request on something shared by the process, e.g. a compiled template or a module-level cache.
 - **Cached components are pickled**, so anything stored on one has to be pickleable.
 - **Pin every bug with a test that fails without the fix.** Behaviour that depends on the browser gets its test in `tests/integration/`.
 - **Report vulnerabilities privately** (`SECURITY.md`): keep the details out of public commits, issues and pull requests until the release.
