@@ -44,10 +44,7 @@ dev = [
 ]
 
 [project.optional-dependencies]
-minify = [
-    "htmlmin",
-    "legacy-cgi; python_version >= '3.13'", # `htmlmin` imports `cgi`, which was removed in Python 3.13
-]
+minify = ["htmlmin2"] # `htmlmin` without the `cgi` import, which was removed in Python 3.13
 docs = [
     "Sphinx",
     "linkify-it-py",
