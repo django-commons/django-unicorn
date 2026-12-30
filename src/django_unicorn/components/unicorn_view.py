@@ -23,7 +23,7 @@ from django.utils.safestring import mark_safe
 from django.views.generic.base import TemplateView
 
 from django_unicorn import serializer
-from django_unicorn.cacher import cache_component, restore_from_cache
+from django_unicorn.cacher import add_child, cache_component, load_children, restore_from_cache
 from django_unicorn.components.fields import UnicornField
 from django_unicorn.components.unicorn_template_response import UnicornTemplateResponse
 from django_unicorn.decorators import timed
@@ -192,10 +192,10 @@ class Component(TemplateView):
         # Django view/template logic (i.e. in unit tests) results in odd results.
         self.request: HttpRequest = HttpRequest()
         self.parent: Component | None = None
-        self.children: list[Component] = []
+        self.children = []
 
         # Caches to reduce the amount of time introspecting the class
-        self._methods_cache: dict[str, Callable] = {}
+        self._methods_cache: dict[str, Callable] | None = None
         self._attribute_names_cache: list[str] = []
         self._hook_methods_cache: list[str] = []
 
@@ -231,8 +231,8 @@ class Component(TemplateView):
         if "parent" in kwargs:
             self.parent = kwargs["parent"]
 
-            if self.parent and self not in self.parent.children:
-                self.parent.children.append(self)
+            if self.parent:
+                add_child(self.parent, self)
 
         # Set component args
         self.component_args = component_args if component_args is not None else []
@@ -253,6 +253,19 @@ class Component(TemplateView):
 
         self._set_default_template_name()
         self._set_caches()
+
+    @property
+    def children(self) -> list["Component"]:
+        """
+        The child components. They are only loaded from the cache when this is used.
+        """
+
+        return load_children(self)
+
+    @children.setter
+    def children(self, value: list["Component"]) -> None:
+        # Not a separate attribute, so components that were cached before this was a property can still be used
+        self.__dict__["children"] = value
 
     @timed
     def _set_default_template_name(self) -> None:
@@ -849,7 +862,7 @@ class Component(TemplateView):
         Cached in `_methods_cache`.
         """
 
-        if self._methods_cache:
+        if self._methods_cache is not None:
             return self._methods_cache
 
         member_methods = inspect.getmembers(self, inspect.ismethod)

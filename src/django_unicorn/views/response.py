@@ -1,5 +1,6 @@
 from typing import Any
 
+from django_unicorn.cacher import get_loaded_children
 from django_unicorn.components import UnicornView
 from django_unicorn.components.unicorn_template_response import get_root_element
 from django_unicorn.errors import RenderNotModifiedError
@@ -49,7 +50,8 @@ class ComponentResponse:
             List of call dictionaries from all descendants.
         """
         calls = []
-        for child in component.children:
+        # A child that was not loaded from the cache can't have any calls
+        for child in get_loaded_children(component):
             # Add this child's calls
             calls.extend(child.calls)
             # Recursively collect from this child's descendants
