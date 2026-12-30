@@ -229,20 +229,13 @@ class TestNested:
         favorite.refresh_from_db()
         assert favorite.is_favorite
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason="Since 0.68.0, `model.is_favorite` is refused when `model` is an empty string, which is what "
-        "`model=model.favorite` is in a template when there is no favorite",
-    )
-    def test_child_creates_missing_model(self, page: Page, browser_errors):
+    def test_child_creates_missing_model(self, page: Page):
         page.goto("/nested")
+
         page.locator("tr[unicorn\\:id]").first.get_by_role("checkbox").check()
 
-        try:
-            expect(page.locator("body")).to_contain_text("Favorite count: 1")
-        finally:
-            # `xfail` does not include errors from fixtures. Remove this with the `xfail`.
-            browser_errors.clear()
+        expect(page.locator("body")).to_contain_text("Favorite count: 1")
+        assert Favorite.objects.filter(is_favorite=True).count() == 1
 
 
 def test_js_call(page: Page):
