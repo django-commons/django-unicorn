@@ -22,7 +22,7 @@
 | src/django\_unicorn/components/fields.py                               |        3 |        1 |        0 |        0 |     67% |         7 |
 | src/django\_unicorn/components/mixins.py                               |        7 |        1 |        2 |        1 |     78% |        15 |
 | src/django\_unicorn/components/unicorn\_template\_response.py          |      132 |       10 |       52 |        7 |     91% |80, 95, 99, 126-128, 146, 221, 227, 234-235, 250-\>252, 284-\>287 |
-| src/django\_unicorn/components/unicorn\_view.py                        |      574 |       25 |      250 |       17 |     94% |118-\>121, 275-276, 308, 311-\>exit, 314, 317, 324-\>329, 326-\>325, 331-\>329, 386-387, 510-\>516, 524-\>527, 638-\>637, 685-686, 716, 745-754, 759, 819-\>822, 842-843, 905-\>900, 908-910, 999, 1109 |
+| src/django\_unicorn/components/unicorn\_view.py                        |      583 |       25 |      256 |       17 |     94% |119-\>122, 276-277, 309, 312-\>exit, 315, 318, 325-\>330, 327-\>326, 332-\>330, 402-403, 526-\>532, 540-\>543, 654-\>653, 701-702, 732, 761-770, 775, 835-\>838, 858-859, 921-\>916, 924-926, 1015, 1125 |
 | src/django\_unicorn/components/updaters.py                             |       18 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/decorators.py                                      |       25 |        0 |       10 |        1 |     97% |   35-\>38 |
 | src/django\_unicorn/errors.py                                          |       26 |        0 |        0 |        0 |    100% |           |
@@ -64,6 +64,7 @@
 | tests/components/test\_convert\_to\_snake\_case.py                     |        5 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_create.py                                       |       13 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_direct\_view.py                                 |       68 |        0 |        2 |        0 |    100% |           |
+| tests/components/test\_excluded\_class\_attributes.py                  |       69 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_get\_locations.py                               |       74 |        0 |        4 |        2 |     97% |15-\>19, 21-\>exit |
 | tests/components/test\_is\_html\_well\_formed.py                       |       37 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_issue\_236.py                                   |       32 |        0 |        2 |        1 |     97% | 32-\>exit |
@@ -147,7 +148,7 @@
 | tests/views/utils/\_\_init\_\_.py                                      |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                            |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                   |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                              | **8945** |  **476** | **1350** |  **135** | **93%** |           |
+| **TOTAL**                                                              | **9023** |  **476** | **1356** |  **135** | **93%** |           |
 
 
 ## Setup coverage badge
