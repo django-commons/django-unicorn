@@ -7,6 +7,7 @@
 
 **Fixes**
 - Include the whole page in the first response of a [direct view](direct-view.md). Since 0.64.0 only the element with `unicorn:view` was returned, so the page did not have a `head` or any scripts [#848](https://github.com/adamghill/django-unicorn/pull/848).
+- Call the `updating` and `updated` hooks when a field of a related object that does not exist is changed, e.g. `unicorn:model="model.is_favorite"` in a child component with `model=flavor.favorite`. Since 0.68.0 it raised `is not a valid property name`.
 
 **Documentation**
 - Explain how components are [cached](caching.md), how to set up a shared cache without Redis, and how to increase the timeout [#844](https://github.com/adamghill/django-unicorn/pull/844).
