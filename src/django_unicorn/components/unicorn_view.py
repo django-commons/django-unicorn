@@ -26,7 +26,6 @@ from django_unicorn import serializer
 from django_unicorn.cacher import cache_component, restore_from_cache
 from django_unicorn.components.fields import UnicornField
 from django_unicorn.components.unicorn_template_response import UnicornTemplateResponse
-from django_unicorn.decorators import timed
 from django_unicorn.errors import (
     ComponentClassLoadError,
     ComponentModuleLoadError,
@@ -137,7 +136,6 @@ def get_locations(component_name: str) -> list[tuple[str, str]]:
     return locations
 
 
-@timed
 def construct_component(
     component_class,
     component_id,
@@ -267,7 +265,6 @@ class Component(TemplateView):
         self._set_default_template_name()
         self._set_caches()
 
-    @timed
     def _set_default_template_name(self) -> None:
         """Sets a default template name based on component's name if necessary.
 
@@ -289,7 +286,7 @@ class Component(TemplateView):
                 pass
         elif hasattr(self, "Meta") and hasattr(self.Meta, "template_name"):
             # Meta.template_name overrides a direct class attribute when set
-            self.template_name = self.Meta.template_name
+            self.template_name = self.Meta.template_name  # type: ignore
 
         get_template_names_is_valid = False
 
@@ -344,7 +341,6 @@ class Component(TemplateView):
             if isinstance(value, str):
                 setattr(self, field_name, mark_safe(value))  # noqa: S308
 
-    @timed
     def _set_caches(self) -> None:
         """
         Setup some initial "caches" to prevent Python from having to introspect
@@ -357,7 +353,6 @@ class Component(TemplateView):
         self._methods_cache = self._methods()
         self._set_resettable_attributes_cache()
 
-    @timed
     def _copy_class_attributes(self) -> None:
         """
         Copies attributes defined on the class, e.g. `author = Author()`, to the instance. Otherwise, changing
@@ -421,7 +416,6 @@ class Component(TemplateView):
                 self._class_querysets[name] = value.all()
                 setattr(self, name, self._class_querysets[name])
 
-    @timed
     def reset(self):
         for (
             attribute_name,
@@ -533,7 +527,6 @@ class Component(TemplateView):
         """
         pass
 
-    @timed
     def render(self, *, init_js=False, extra_context=None, request=None, epoch=None) -> str:
         """
         Renders a UnicornView component with the public properties available. Delegates to a
@@ -646,7 +639,6 @@ class Component(TemplateView):
 
         return cast(Sequence[str], javascript_writable)
 
-    @timed
     def get_frontend_context_variables(self) -> str:
         """
         Get publicly available properties and output them in a string-encoded JSON object.
@@ -716,7 +708,6 @@ class Component(TemplateView):
 
         return encoded_frontend_context_variables
 
-    @timed
     def _get_form(self, data):
         form_class = None
         if hasattr(self, "Meta") and hasattr(self.Meta, "form_class"):
@@ -733,7 +724,6 @@ class Component(TemplateView):
             except Exception as e:
                 logger.exception(e)
 
-    @timed
     def get_context_data(self, **kwargs):
         """
         Overrides the standard `get_context_data` to add in publicly available
@@ -759,11 +749,9 @@ class Component(TemplateView):
 
         return context
 
-    @timed
     def is_valid(self, model_names: list | None = None) -> bool:
         return len(self.validate(model_names).keys()) == 0
 
-    @timed
     def validate(self, model_names: list | None = None) -> dict:
         """
         Validates the data using the `form_class` set on the component.
@@ -810,7 +798,6 @@ class Component(TemplateView):
 
         return self.errors
 
-    @timed
     def _attribute_names(self) -> list[str]:
         """
         Gets publicly available attribute names. Cached in `_attribute_names_cache`.
@@ -827,7 +814,6 @@ class Component(TemplateView):
 
         return attribute_names
 
-    @timed
     def _attributes(self) -> dict[str, Any]:
         """
         Get publicly available attributes and their values from the component.
@@ -841,7 +827,6 @@ class Component(TemplateView):
 
         return attributes
 
-    @timed
     def _set_property(
         self,
         name: str,
@@ -890,7 +875,6 @@ class Component(TemplateView):
         except AttributeError:
             raise
 
-    @timed
     def _methods(self) -> dict[str, Callable]:
         """
         Get publicly available method names and their functions from the component.
@@ -907,7 +891,6 @@ class Component(TemplateView):
 
         return methods
 
-    @timed
     def _set_hook_methods_cache(self) -> None:
         """
         Caches the updating/updated/resolved attribute function names defined on the component. This includes
@@ -933,7 +916,6 @@ class Component(TemplateView):
 
         self._hook_methods_cache = hook_methods
 
-    @timed
     def _set_resettable_attributes_cache(self) -> None:
         """
         Caches the attributes that are "resettable" in `_resettable_attributes_cache`.
@@ -1073,7 +1055,6 @@ class Component(TemplateView):
         )
 
     @staticmethod
-    @timed
     def create(
         *,
         component_id: str,
@@ -1117,7 +1098,6 @@ class Component(TemplateView):
         component_args = component_args if component_args is not None else []
         kwargs = kwargs if kwargs is not None else {}
 
-        @timed
         def _get_component_class(module_name: str, class_name: str) -> type[Component]:
             """
             Imports a component based on module and class name.

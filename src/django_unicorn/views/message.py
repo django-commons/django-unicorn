@@ -209,7 +209,7 @@ class UnicornMessageHandler:
                             break
 
         # Store last rendered dom for ComponentResponse to use
-        component.last_rendered_dom = rendered_component
+        component.last_rendered_dom = rendered_component  # type: ignore
 
         response = ComponentResponse(component, component_request, return_data=return_data, partials=partial_doms)
         return response.get_data()
