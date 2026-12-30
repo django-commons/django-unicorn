@@ -7,6 +7,7 @@
 1. `cd django-unicorn`
 1. Install pre-commit hooks: `just install-pre-commit` _or_ `uv run pre-commit install`
 1. `uv sync --extra minify --extra docs`
+1. `just example-setup` to create the database for the example project
 1. `just runserver`
 1. Go to `localhost:8080` in your browser
 
@@ -23,6 +24,14 @@
 
 1. Python: `just test-python`
 1. JavaScript: `npm run test`
+
+## Run browser tests
+
+These start the example project and use it with [Playwright](https://playwright.dev/python/). They use their own database, so `just runserver` is not needed.
+
+1. `just test-e2e-install` to install the browser
+1. `just test-e2e` _or_ `just test-e2e-headed` to see the browser
+1. Arguments are passed to `pytest`, e.g. `just test-e2e -k wizard --tracing retain-on-failure`
 
 ## Run Python/Django matrix unit tests
 

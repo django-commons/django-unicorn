@@ -24,6 +24,11 @@ fetch:
 runserver:
     -uv run --all-extras example/manage.py runserver 0:8080
 
+# Create the database for the example project and load its data (resets the flavors that are in the fixture)
+example-setup:
+    uv run --all-extras example/manage.py migrate
+    uv run --all-extras example/manage.py loaddata flavors
+
 # Run the Python matrix test suite
 test-python-matrix:
     act -W .github/workflows/python.yml -j test
@@ -80,10 +85,14 @@ build:
     just js-build
     just docs-build
 
-# Run e2e tests
-test-e2e:
-    uv run pytest tests/integration -m integration
+# Install the browser for the e2e tests
+test-e2e-install:
+    uv run --all-extras playwright install chromium
+
+# Run e2e tests; this starts its own server and uses a separate database
+test-e2e *args:
+    uv run --all-extras pytest -c tests/integration/pytest.toml tests/integration {{ args }}
 
 # Run e2e tests with headed browser
-test-e2e-headed:
-    uv run pytest tests/integration -m integration --headed
+test-e2e-headed *args:
+    just test-e2e --headed {{ args }}
