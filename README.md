@@ -74,7 +74,8 @@
 | tests/components/test\_typer\_inheritance.py                           |       12 |        1 |        2 |        1 |     86% |        27 |
 | tests/components/test\_unicorn\_template\_response.py                  |       58 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_unicorn\_template\_response\_recursion.py       |       30 |        0 |        2 |        1 |     97% |   54-\>57 |
-| tests/integration/test\_basic.py                                       |      111 |       87 |        0 |        0 |     22% |26-28, 36-63, 67-86, 90-112, 120-142, 146-161, 165-187, 195-202, 210-217, 225-232, 240-247, 251-254, 258-264 |
+| tests/integration/conftest.py                                          |       29 |       17 |        6 |        0 |     34% |10-14, 23, 29, 40-57 |
+| tests/integration/test\_example.py                                     |      171 |      128 |        0 |        0 |     25% |40-44, 48-52, 58-60, 63-69, 72-76, 79-83, 86-89, 92-94, 97-101, 106-112, 115-129, 134-138, 141-145, 148-152, 158-160, 163-167, 170-173, 176-180, 184-190, 194-201, 206-219, 222-230, 233-238, 242-248, 252-258, 263-269, 272-277, 281-291 |
 | tests/management/\_\_init\_\_.py                                       |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/\_\_init\_\_.py                              |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/startunicorn/\_\_init\_\_.py                 |        0 |        0 |        0 |        0 |    100% |           |
@@ -146,7 +147,7 @@
 | tests/views/utils/\_\_init\_\_.py                                      |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                            |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                   |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                              | **8856** |  **418** | **1344** |  **135** | **94%** |           |
+| **TOTAL**                                                              | **8945** |  **476** | **1350** |  **135** | **93%** |           |
 
 
 ## Setup coverage badge
