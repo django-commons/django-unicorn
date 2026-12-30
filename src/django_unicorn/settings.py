@@ -74,6 +74,12 @@ def get_minify_html_enabled():
     minify_html_enabled = get_setting("MINIFY_HTML", False)
 
     if minify_html_enabled:
+        msg = (
+            "The `MINIFY_HTML` setting is deprecated and will be removed in the next version. "
+            "Compress responses instead."
+        )
+        warn(msg, DeprecationWarning, stacklevel=1)
+
         try:
             import htmlmin  # type: ignore # noqa: F401, PLC0415
         except ModuleNotFoundError:

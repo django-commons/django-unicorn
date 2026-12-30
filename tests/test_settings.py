@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 from django_unicorn.settings import (
@@ -28,13 +30,17 @@ def test_settings_legacy(settings):
 def test_settings_minify_html_false(settings):
     settings.UNICORN = {**settings.UNICORN, "MINIFY_HTML": False}
 
-    assert get_minify_html_enabled() is False
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+
+        assert get_minify_html_enabled() is False
 
 
 def test_settings_minify_html_true(settings):
     settings.UNICORN = {**settings.UNICORN, "MINIFY_HTML": True}
 
-    assert get_minify_html_enabled() is True
+    with pytest.warns(DeprecationWarning, match="`MINIFY_HTML` setting is deprecated"):
+        assert get_minify_html_enabled() is True
 
     settings.UNICORN = {**settings.UNICORN, "MINIFY_HTML": False}
 
