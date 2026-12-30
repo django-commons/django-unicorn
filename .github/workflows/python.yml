@@ -78,7 +78,8 @@ jobs:
         run: uv run pytest -m 'slow' || [ $? -eq 5 ]
 
   e2e:
-    runs-on: ubuntu-latest
+    # The locked version of Playwright does not support Ubuntu 26.04, which is `ubuntu-latest`
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v3
