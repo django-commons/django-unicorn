@@ -31,11 +31,13 @@ A reactive component framework for Django: components are Python classes with Dj
 
 ## Decided
 
+Decisions are in `docs/adr/` (index: `docs/adr/README.md`), including what is planned, deferred and rejected. Read the index before proposing a new approach. A new decision, or a rejected or deferred idea, gets an ADR.
+
 Bring new information before proposing these again:
 
-- An allowlist of modules for components: it breaks fully qualified component names. The checksum covers the name instead.
-- Refusing the action name `create`: applications define their own. Only the inherited method is refused.
-- Keeping all component state in the page instead of the cache: too large a breaking change, and it makes pages bigger.
+- An allowlist of modules for components: it breaks fully qualified component names. The checksum covers the name instead (ADR 0003).
+- Refusing the action name `create`: applications define their own. Only the inherited method is refused (ADR 0012).
+- Keeping all component state in the page instead of the cache: too large a breaking change, and it makes pages bigger (ADR 0006).
 
 Tests that post a message sign it with `sign_message` from `tests/views/message/utils.py`.
 
