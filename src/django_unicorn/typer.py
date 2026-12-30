@@ -1,7 +1,7 @@
 import inspect
 import logging
 from dataclasses import is_dataclass
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Union
 
 try:
@@ -183,7 +183,7 @@ def cast_value(type_hint, value):
             except TypeError:
                 if (_type_hint is datetime or _type_hint is date) and (isinstance(value, float | int)):
                     try:
-                        value = datetime.fromtimestamp(value, tz=timezone.utc)
+                        value = datetime.fromtimestamp(value, tz=UTC)
 
                         if _type_hint is date:
                             value = value.date()

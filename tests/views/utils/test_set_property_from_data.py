@@ -1,5 +1,5 @@
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import List  # noqa: UP035
 
 import pytest
@@ -14,18 +14,18 @@ from example.coffee.models import Flavor
 class FakeComponent(UnicornView):
     string = "property_view"
     integer = 99
-    datetime_without_typehint = datetime(2020, 1, 1, tzinfo=timezone.utc)
-    datetime_with_typehint: datetime = datetime(2020, 2, 1, tzinfo=timezone.utc)
+    datetime_without_typehint = datetime(2020, 1, 1, tzinfo=UTC)
+    datetime_with_typehint: datetime = datetime(2020, 2, 1, tzinfo=UTC)
     array: list[str] = []  # noqa: RUF012
     model = Flavor(name="test-initial")
     queryset = Flavor.objects.none()
     queryset_with_typehint: QuerySetType[Flavor] = []  # noqa: RUF012
-    datetimes = [datetime(2020, 3, 1, tzinfo=timezone.utc)]  # noqa: RUF012
-    datetimes_with_old_typehint: List[datetime] = [datetime(2020, 4, 1, tzinfo=timezone.utc)]  # noqa: RUF012, UP006
-    datetimes_with_list_typehint: list = [datetime(2020, 6, 1, tzinfo=timezone.utc)]  # noqa: RUF012
+    datetimes = [datetime(2020, 3, 1, tzinfo=UTC)]  # noqa: RUF012
+    datetimes_with_old_typehint: List[datetime] = [datetime(2020, 4, 1, tzinfo=UTC)]  # noqa: RUF012, UP006
+    datetimes_with_list_typehint: list = [datetime(2020, 6, 1, tzinfo=UTC)]  # noqa: RUF012
 
     try:
-        datetimes_with_new_typehint: list[datetime] = [datetime(2020, 5, 1, tzinfo=timezone.utc)]
+        datetimes_with_new_typehint: list[datetime] = [datetime(2020, 5, 1, tzinfo=UTC)]
     except TypeError:
         datetimes_with_new_typehint: None  # type: ignore
 
@@ -79,28 +79,28 @@ def test_set_property_from_data_int():
 
 def test_set_property_from_data_datetime():
     component = FakeComponent(component_name="test", component_id="test_set_property_from_data_datetime")
-    assert datetime(2020, 1, 1, tzinfo=timezone.utc) == component.datetime_without_typehint
+    assert datetime(2020, 1, 1, tzinfo=UTC) == component.datetime_without_typehint
 
     set_property_from_data(
         component,
         "datetime_without_typehint",
-        datetime(2020, 1, 2, tzinfo=timezone.utc),
+        datetime(2020, 1, 2, tzinfo=UTC),
     )
 
-    assert datetime(2020, 1, 2, tzinfo=timezone.utc) == component.datetime_without_typehint
+    assert datetime(2020, 1, 2, tzinfo=UTC) == component.datetime_without_typehint
 
 
 def test_set_property_from_data_datetime_with_typehint():
     component = FakeComponent(component_name="test", component_id="test_set_property_from_data_datetime_with_typehint")
-    assert datetime(2020, 2, 1, tzinfo=timezone.utc) == component.datetime_with_typehint
+    assert datetime(2020, 2, 1, tzinfo=UTC) == component.datetime_with_typehint
 
     set_property_from_data(
         component,
         "datetime_with_typehint",
-        str(datetime(2020, 2, 2, tzinfo=timezone.utc)),
+        str(datetime(2020, 2, 2, tzinfo=UTC)),
     )
 
-    assert datetime(2020, 2, 2, tzinfo=timezone.utc) == component.datetime_with_typehint
+    assert datetime(2020, 2, 2, tzinfo=UTC) == component.datetime_with_typehint
 
 
 def test_set_property_from_data_list():
@@ -117,26 +117,26 @@ def test_set_property_from_data_list():
 
 def test_set_property_from_data_list_datetimes():
     component = FakeComponent(component_name="test", component_id="test_set_property_from_data_list_datetimes")
-    assert [datetime(2020, 3, 1, tzinfo=timezone.utc)] == component.datetimes
+    assert [datetime(2020, 3, 1, tzinfo=UTC)] == component.datetimes
 
-    set_property_from_data(component, "datetimes", [str(datetime(2020, 3, 2, tzinfo=timezone.utc))])
+    set_property_from_data(component, "datetimes", [str(datetime(2020, 3, 2, tzinfo=UTC))])
 
-    assert [str(datetime(2020, 3, 2, tzinfo=timezone.utc))] == component.datetimes
+    assert [str(datetime(2020, 3, 2, tzinfo=UTC))] == component.datetimes
 
 
 def test_set_property_from_data_list_datetimes_with_old_typehint():
     component = FakeComponent(
         component_name="test", component_id="test_set_property_from_data_list_datetimes_with_old_typehint"
     )
-    assert [datetime(2020, 4, 1, tzinfo=timezone.utc)] == component.datetimes_with_old_typehint
+    assert [datetime(2020, 4, 1, tzinfo=UTC)] == component.datetimes_with_old_typehint
 
     set_property_from_data(
         component,
         "datetimes_with_old_typehint",
-        [str(datetime(2020, 4, 2, tzinfo=timezone.utc))],
+        [str(datetime(2020, 4, 2, tzinfo=UTC))],
     )
 
-    assert [datetime(2020, 4, 2, tzinfo=timezone.utc)] == component.datetimes_with_old_typehint
+    assert [datetime(2020, 4, 2, tzinfo=UTC)] == component.datetimes_with_old_typehint
 
 
 @pytest.mark.skipif(
@@ -147,30 +147,30 @@ def test_set_property_from_data_list_datetimes_with_new_typehint():
     component = FakeComponent(
         component_name="test", component_id="test_set_property_from_data_list_datetimes_with_new_typehint"
     )
-    assert [datetime(2020, 5, 1, tzinfo=timezone.utc)] == component.datetimes_with_new_typehint
+    assert [datetime(2020, 5, 1, tzinfo=UTC)] == component.datetimes_with_new_typehint
 
     set_property_from_data(
         component,
         "datetimes_with_new_typehint",
-        [str(datetime(2020, 5, 2, tzinfo=timezone.utc))],
+        [str(datetime(2020, 5, 2, tzinfo=UTC))],
     )
 
-    assert [datetime(2020, 5, 2, tzinfo=timezone.utc)] == component.datetimes_with_new_typehint
+    assert [datetime(2020, 5, 2, tzinfo=UTC)] == component.datetimes_with_new_typehint
 
 
 def test_set_property_from_data_list_datetimes_with_list_typehint():
     component = FakeComponent(
         component_name="test", component_id="test_set_property_from_data_list_datetimes_with_list_typehint"
     )
-    assert [datetime(2020, 6, 1, tzinfo=timezone.utc)] == component.datetimes_with_list_typehint
+    assert [datetime(2020, 6, 1, tzinfo=UTC)] == component.datetimes_with_list_typehint
 
     set_property_from_data(
         component,
         "datetimes_with_list_typehint",
-        [str(datetime(2020, 6, 2, tzinfo=timezone.utc))],
+        [str(datetime(2020, 6, 2, tzinfo=UTC))],
     )
 
-    assert [str(datetime(2020, 6, 2, tzinfo=timezone.utc))] == component.datetimes_with_list_typehint
+    assert [str(datetime(2020, 6, 2, tzinfo=UTC))] == component.datetimes_with_list_typehint
 
 
 def test_set_property_from_data_model():
