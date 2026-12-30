@@ -76,3 +76,38 @@ jobs:
       - name: Slow tests
         # Exit code 5 means that there are no slow tests
         run: uv run pytest -m 'slow' || [ $? -eq 5 ]
+
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Set up Python ${{ env.LINT_PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.LINT_PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          uv sync --all-extras --dev
+          uv run playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: uv run pytest -c tests/integration/pytest.toml tests/integration --tracing retain-on-failure --output test-results
+
+      - name: Upload traces
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: "**/test-results/"
+          if-no-files-found: ignore

@@ -1,0 +1,13 @@
+# The browser tests run against the example project, so they need different settings than the unit tests.
+# Run them with `just test-e2e`.
+
+[pytest]
+DJANGO_SETTINGS_MODULE = "example.project.settings"
+django_find_project = false
+# `example` is needed because the index page loads a component from `unicorn.components`
+pythonpath = ["../..", "../../example"]
+addopts = ["--quiet"]
+markers = [
+    "integration: marks tests as integration",
+    "playwright: marks tests as playwright",
+]
