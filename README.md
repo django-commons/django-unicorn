@@ -21,7 +21,7 @@
 | src/django\_unicorn/components/\_\_init\_\_.py                       |        5 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/components/fields.py                             |        3 |        1 |        0 |        0 |     67% |         7 |
 | src/django\_unicorn/components/mixins.py                             |        7 |        1 |        2 |        1 |     78% |        15 |
-| src/django\_unicorn/components/unicorn\_template\_response.py        |      123 |       10 |       50 |        7 |     90% |76, 91, 95, 122-124, 142, 203, 209, 216-217, 232-\>234, 257-\>260 |
+| src/django\_unicorn/components/unicorn\_template\_response.py        |      132 |       10 |       52 |        7 |     91% |80, 95, 99, 126-128, 146, 221, 227, 234-235, 250-\>252, 284-\>287 |
 | src/django\_unicorn/components/unicorn\_view.py                      |      574 |       25 |      250 |       17 |     94% |118-\>121, 275-276, 308, 311-\>exit, 314, 317, 324-\>329, 326-\>325, 331-\>329, 386-387, 510-\>516, 524-\>527, 638-\>637, 685-686, 716, 745-754, 759, 819-\>822, 842-843, 905-\>900, 908-910, 999, 1109 |
 | src/django\_unicorn/components/updaters.py                           |       18 |        0 |        0 |        0 |    100% |           |
 | src/django\_unicorn/decorators.py                                    |       25 |        0 |       10 |        1 |     97% |   35-\>38 |
@@ -63,6 +63,7 @@
 | tests/components/test\_convert\_to\_pascal\_case.py                  |        5 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_convert\_to\_snake\_case.py                   |        5 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_create.py                                     |       13 |        0 |        0 |        0 |    100% |           |
+| tests/components/test\_direct\_view.py                               |       68 |        0 |        2 |        0 |    100% |           |
 | tests/components/test\_get\_locations.py                             |       74 |        0 |        4 |        2 |     97% |15-\>19, 21-\>exit |
 | tests/components/test\_is\_html\_well\_formed.py                     |       37 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_issue\_236.py                                 |       32 |        0 |        2 |        1 |     97% | 32-\>exit |
@@ -73,7 +74,7 @@
 | tests/components/test\_typer\_inheritance.py                         |       12 |        1 |        2 |        1 |     86% |        27 |
 | tests/components/test\_unicorn\_template\_response.py                |       58 |        0 |        0 |        0 |    100% |           |
 | tests/components/test\_unicorn\_template\_response\_recursion.py     |       30 |        0 |        2 |        1 |     97% |   54-\>57 |
-| tests/integration/test\_basic.py                                     |      101 |       79 |        0 |        0 |     22% |26-28, 36-63, 67-86, 90-112, 120-142, 146-161, 165-187, 195-202, 210-217, 225-232, 240-247 |
+| tests/integration/test\_basic.py                                     |      111 |       87 |        0 |        0 |     22% |26-28, 36-63, 67-86, 90-112, 120-142, 146-161, 165-187, 195-202, 210-217, 225-232, 240-247, 251-254, 258-264 |
 | tests/management/\_\_init\_\_.py                                     |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/\_\_init\_\_.py                            |        0 |        0 |        0 |        0 |    100% |           |
 | tests/management/commands/startunicorn/\_\_init\_\_.py               |        0 |        0 |        0 |        0 |    100% |           |
@@ -144,7 +145,7 @@
 | tests/views/utils/\_\_init\_\_.py                                    |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                          |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                 |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                            | **8698** |  **410** | **1338** |  **135** | **94%** |           |
+| **TOTAL**                                                            | **8785** |  **418** | **1342** |  **135** | **94%** |           |
 
 
 ## Setup coverage badge
