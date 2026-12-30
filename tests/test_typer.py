@@ -1,11 +1,15 @@
 import datetime
+import gc
+import weakref
 from dataclasses import dataclass
 from typing import get_type_hints as typing_get_type_hints
 
+import pytest
 from pydantic import BaseModel
 
 from django_unicorn.components import UnicornView
 from django_unicorn.typer import cast_attribute_value, cast_value, get_type_hints
+from django_unicorn.utils import get_method_arguments
 from example.coffee.models import Flavor
 
 
@@ -35,6 +39,47 @@ def test_get_type_hints_gh_639():
 
     assert "a_date" in actual
     assert actual["a_date"] == datetime.date
+
+
+def test_get_type_hints_model_instance_hash_mutation_gh_839():
+    flavor = Flavor(id=1, name="Vanilla")
+    actual = get_type_hints(flavor)
+    assert actual == {}
+
+    # Mutating pk changes model hash, but cache is keyed by class so eviction won't fail
+    flavor.pk = 2
+
+    for i in range(110):
+        filler_cls = type(f"FillerClass{i}", (), {})
+        get_type_hints(filler_cls())
+
+
+class ClassWithMethod:
+    def method(self, count: int):
+        pass
+
+
+@pytest.mark.parametrize("get_cached", [get_type_hints, get_method_arguments])
+def test_cache_does_not_retain_instance_of_bound_method(get_cached):
+    instance = ClassWithMethod()
+    get_cached(instance.method)
+
+    instance_ref = weakref.ref(instance)
+    del instance
+    gc.collect()
+
+    assert instance_ref() is None
+
+
+def test_get_type_hints_bound_method():
+    assert get_type_hints(ClassWithMethod().method) == {"count": int}
+    assert get_type_hints(ClassWithMethod.method) == {"count": int}
+
+
+def test_get_method_arguments_bound_and_unbound():
+    assert get_method_arguments(ClassWithMethod().method) == ["count"]
+    assert get_method_arguments(ClassWithMethod.method) == ["self", "count"]
+    assert get_method_arguments(ClassWithMethod().method) == ["count"]
 
 
 class TestClass:

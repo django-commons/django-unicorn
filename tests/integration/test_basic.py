@@ -245,3 +245,20 @@ class TestDirectView:
         # Component should be visible
         component = page.locator("[unicorn\\:id]").first
         expect(component).to_be_visible()
+
+    def test_direct_view_includes_page(self, page: Page):
+        """Test that the page around the component is included."""
+        page.goto(f"{BASE_URL}/direct-view", timeout=60000)
+
+        expect(page).to_have_title("django-unicorn examples")
+        expect(page.locator("#menu")).to_be_visible()
+
+    def test_direct_view_input_updates_display(self, page: Page):
+        """Test that the component is interactive and updates do not nest the page."""
+        page.goto(f"{BASE_URL}/direct-view", timeout=60000)
+
+        component = page.locator("[unicorn\\:id]")
+        component.locator("input").fill("playwright")
+
+        expect(component).to_contain_text("playwright")
+        expect(page.locator("#menu")).to_have_count(1)

@@ -2,7 +2,6 @@ import inspect
 import logging
 from dataclasses import is_dataclass
 from datetime import date, datetime, time, timedelta, timezone
-from inspect import signature
 from typing import Any, Union
 
 try:
@@ -59,7 +58,6 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 type_hints_cache = LRUCache(maxsize=100)
-function_signature_cache = LRUCache(maxsize=100)
 
 
 def _parse_bool(value):
@@ -87,24 +85,28 @@ def get_type_hints(obj) -> dict:
 
     type_hints = {}
 
+    if inspect.isclass(obj) or inspect.ismodule(obj) or inspect.isroutine(obj):
+        target = obj
+    else:
+        # Should be called with class object (instead of instance) to get type hints of parent classes. From docs:
+        # "If obj is a class C, the function returns a dictionary that merges annotations from C's base classes with
+        # those on C directly. This is done by traversing C.__mro__ and iteratively combining __annotations__
+        # dictionaries." (https://docs.python.org/3/library/typing.html#typing.get_type_hints)
+        target = obj.__class__
+
+    # Never use an instance (or a method bound to one) as the key because the cache would keep the instance alive, and
+    # the hash of a Django model changes when its PK changes which prevents it from being evicted
+    key = target.__func__ if inspect.ismethod(target) else target
+
     try:
-        if obj in type_hints_cache:
-            return type_hints_cache[obj]
+        if key in type_hints_cache:
+            return type_hints_cache[key]
     except TypeError:
         # Ignore issues with checking for an object in the cache, e.g. when a Django model is missing a PK
         pass
 
     try:
-        if inspect.isclass(obj) or inspect.ismodule(obj) or inspect.isroutine(obj):
-            type_hints = typing_get_type_hints(obj)
-        elif hasattr(obj, "__class__"):
-            # Should be called with class object (instead of instance) to get type hints of parent classes. From docs:
-            # "If obj is a class C, the function returns a dictionary that merges annotations from C's base classes with
-            # those on C directly. This is done by traversing C.__mro__ and iteratively combining __annotations__
-            # dictionaries." (https://docs.python.org/3/library/typing.html#typing.get_type_hints)
-            type_hints = typing_get_type_hints(obj.__class__)
-        else:
-            type_hints = typing_get_type_hints(obj)
+        type_hints = typing_get_type_hints(target)
     except (TypeError, NameError):
         # Fallback to __annotations__ if get_type_hints fails, which can happen in some environments
         # (e.g. Python 3.11 with coverage instrumentation)
@@ -112,7 +114,7 @@ def get_type_hints(obj) -> dict:
 
     try:
         # Cache the type hints just in case
-        type_hints_cache[obj] = type_hints
+        type_hints_cache[key] = type_hints
     except TypeError:
         pass
 
@@ -226,22 +228,6 @@ def cast_attribute_value(obj, name, value):
                 pass
 
     return value
-
-
-def get_method_arguments(func) -> list[str]:
-    """Gets the arguments for a method.
-
-    Returns:
-        A list of strings, one for each argument.
-    """
-
-    if func in function_signature_cache:
-        return function_signature_cache[func]
-
-    function_signature = signature(func)
-    function_signature_cache[func] = list(function_signature.parameters)
-
-    return function_signature_cache[func]
 
 
 def is_queryset(obj, type_hint, value):

@@ -8,6 +8,7 @@ from django_unicorn.errors import UnicornViewError
 from django_unicorn.property_access import (
     check_property_access,
     check_property_writable,
+    is_empty_object,
     is_javascript_excluded,
     validate_property_name,
 )
@@ -84,6 +85,10 @@ def set_property_value(
     for idx, property_name_part in enumerate(property_name_parts):
         # Every part needs to be checked, not only the root
         check_property_access(component_or_field, property_name_part, property_name)
+
+        if is_empty_object(component_or_field):
+            # There is nothing to set, but the hooks still get called so that the component can create the object
+            break
 
         if not isinstance(component_or_field, dict) and hasattr(component_or_field, property_name_part):
             if idx == len(property_name_parts) - 1:

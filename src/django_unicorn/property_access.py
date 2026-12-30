@@ -38,6 +38,16 @@ def validate_property_name(property_name: str) -> None:
             raise AssertionError("Invalid property name")
 
 
+def is_empty_object(obj: Any) -> bool:
+    """
+    Whether `obj` is used in place of an object that is not set, so there is nothing to reach from it.
+
+    A template variable for a related object that does not exist is an empty string, e.g. `model=flavor.favorite`.
+    """
+
+    return obj is None or (isinstance(obj, str) and not obj)
+
+
 def is_data_object(obj: Any) -> bool:
     """
     Whether `obj` is an instance whose attributes are serialized to the client.
@@ -95,8 +105,8 @@ def check_property_access(obj: Any, name: str, property_name: str) -> None:
         # Can assume that `obj` is a component
         allowed = is_component_attribute(obj, name)
     else:
-        # Let `None` through because an optional field might not be set; there is nothing to reach from it
-        allowed = obj is None or is_data_attribute(obj, name)
+        # Let empty objects through because an optional field might not be set; there is nothing to reach from it
+        allowed = is_empty_object(obj) or is_data_attribute(obj, name)
 
     if not allowed:
         raise UnicornViewError(f"'{property_name}' is not a valid property name")
@@ -115,7 +125,7 @@ def get_property_part(obj: Any, name: str, property_name: str) -> Any:
     if isinstance(obj, QuerySet | list | tuple):
         return obj[int(name)]
 
-    if obj is None:
+    if is_empty_object(obj):
         return MISSING
 
     return getattr(obj, name, MISSING)
@@ -141,6 +151,9 @@ def _peek(obj: Any, name: str) -> Any:
     """
     Gets `name` from `obj`, or `MISSING` for anything that can't be looked up.
     """
+
+    if is_empty_object(obj):
+        return MISSING
 
     try:
         if isinstance(obj, Mapping):
