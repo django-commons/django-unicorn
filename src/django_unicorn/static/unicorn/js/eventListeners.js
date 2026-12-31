@@ -167,6 +167,20 @@ function parseEventArg(data, arg, specialArgName) {
 }
 
 /**
+ * Whether the event is a click on a link with Cmd, Ctrl or Shift, which opens the link in a new
+ * tab or window.
+ * @param {Element} element Element that has the action.
+ * @param {Event} event Event that was fired.
+ */
+function isModifiedLinkClick(element, event) {
+  return (
+    event.type === "click" &&
+    (event.metaKey || event.ctrlKey || event.shiftKey) &&
+    element.el.matches("a[href]")
+  );
+}
+
+/**
  * Adds an action event listener to the document for each type of event (e.g. click, keyup, etc).
  * Added at the document level because validation errors would sometimes remove the
  * events when attached directly to the element.
@@ -207,6 +221,11 @@ export function addActionEventListener(component, eventType) {
         const { element } = actionEvent;
 
         if (targetElement.isSame(element)) {
+          // Leave the click to the browser, so that the link can be opened in a new tab or window
+          if (action.isPrevent && isModifiedLinkClick(element, event)) {
+            return;
+          }
+
           // Add the value of any child element of the target that is a lazy model to the action queue
           // Handles situations similar to https://github.com/livewire/livewire/issues/528
           component.walker(element.el, (childEl) => {
