@@ -244,6 +244,17 @@ Prevents the default action the browser would use for that element. The same as 
 </div>
 :::
 
+On a link with an `href`, `unicorn:click.prevent` only handles plain clicks. A click with Cmd, Ctrl or Shift does what the browser normally does, e.g. open the link in a new tab or window, and the action is not called.
+
+:::{code} html
+:force: true
+
+<!-- prevent-modifier-link.html -->
+<div>
+  <a href="/release/1" unicorn:click.prevent="open(1)">v1.0</a>
+</div>
+:::
+
 ### stop
 
 Stops the event from bubbling up the event chain. The same as calling `stopPropagation`.

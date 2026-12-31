@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Fixes**
+- Let the browser handle a click with Cmd, Ctrl or Shift on a link with `unicorn:click.prevent`, so the link can be opened in a new tab or window. The action is not called for those clicks [#861](https://github.com/adamghill/django-unicorn/pull/861).
+
 ## 0.71.0
 
 **Breaking changes**

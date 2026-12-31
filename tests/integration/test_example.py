@@ -179,6 +179,28 @@ class TestValidation:
         page.get_by_role("button", name="$reset", exact=True).click()
         expect(component).to_contain_text("{{ text }}: hello")
 
+    def test_prevent_link(self, page: Page, component):
+        page.get_by_role("link", name="set_text_no_validation()").click()
+
+        expect(component).to_contain_text("{{ text }}: prevent?")
+        expect(page).to_have_url(re.compile(r"/validation$"))
+
+    @pytest.mark.parametrize("modifier", ["ControlOrMeta", "Shift"])
+    def test_prevent_link_with_modifier_key(self, page: Page, component, modifier):
+        # The link goes to a page that does not exist
+        page.context.route("**/blob", lambda route: route.fulfill(body="new page"))
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
+
+        with page.context.expect_page() as new_page:
+            page.get_by_role("link", name="set_text_no_validation()").click(modifiers=[modifier])
+
+        expect(new_page.value.locator("body")).to_have_text("new page")
+        expect(new_page.value).to_have_url(re.compile(r"/blob$"))
+        expect(page).to_have_url(re.compile(r"/validation$"))
+        expect(component).to_contain_text("{{ text }}: hello")
+        assert not requests
+
 
 def test_polling(page: Page):
     page.goto("/polling")
