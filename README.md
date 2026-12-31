@@ -42,7 +42,7 @@
 | src/django\_unicorn/views/action\_parsers/call\_method.py              |      139 |       12 |       64 |        8 |     89% |6-7, 29-34, 44, 53-\>59, 95, 125, 205, 220-\>194, 233-\>194, 255 |
 | src/django\_unicorn/views/action\_parsers/sync\_input.py               |       13 |        0 |        4 |        0 |    100% |           |
 | src/django\_unicorn/views/action\_parsers/utils.py                     |       85 |        1 |       52 |        1 |     99% |       170 |
-| src/django\_unicorn/views/authentication.py                            |       27 |        3 |       12 |        1 |     90% | 12-14, 24 |
+| src/django\_unicorn/views/authentication.py                            |       28 |        3 |       12 |        1 |     90% | 21, 25-27 |
 | src/django\_unicorn/views/message.py                                   |      135 |       21 |       58 |        9 |     81% |66, 69, 72, 126-134, 155, 182, 188-190, 193-195, 205-\>179, 223-224, 230-231 |
 | src/django\_unicorn/views/objects.py                                   |      101 |       55 |       40 |        0 |     41% |19-22, 25, 29-35, 44-90, 93, 105-116, 170-173 |
 | src/django\_unicorn/views/request.py                                   |       69 |        4 |       34 |        5 |     91% |44, 48, 63-\>66, 66-\>69, 95, 98 |
@@ -126,6 +126,7 @@
 | tests/views/message/test\_type\_hints.py                               |       48 |        0 |        0 |        0 |    100% |           |
 | tests/views/message/test\_updating\_hook.py                            |       35 |        0 |        2 |        0 |    100% |           |
 | tests/views/message/utils.py                                           |       23 |        0 |        8 |        0 |    100% |           |
+| tests/views/test\_authentication.py                                    |        6 |        0 |        0 |        0 |    100% |           |
 | tests/views/test\_fk\_loading.py                                       |       30 |        2 |        4 |        2 |     88% |    20, 68 |
 | tests/views/test\_is\_component\_field\_model\_or\_unicorn\_field.py   |       21 |        0 |        0 |        0 |    100% |           |
 | tests/views/test\_m2m\_overwriting.py                                  |       28 |        1 |        4 |        2 |     91% |14, 18-\>exit |
@@ -149,7 +150,7 @@
 | tests/views/utils/\_\_init\_\_.py                                      |        0 |        0 |        0 |        0 |    100% |           |
 | tests/views/utils/test\_construct\_model.py                            |       47 |       10 |        0 |        0 |     79% |     44-60 |
 | tests/views/utils/test\_set\_property\_from\_data.py                   |      139 |        2 |        0 |        0 |     99% |     29-30 |
-| **TOTAL**                                                              | **9121** |  **475** | **1362** |  **134** | **94%** |           |
+| **TOTAL**                                                              | **9128** |  **475** | **1362** |  **134** | **94%** |           |
 
 
 ## Setup coverage badge
