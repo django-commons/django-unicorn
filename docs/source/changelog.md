@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.71.0
 
 **Breaking changes**
 - Python 3.10 is no longer supported because it is end of life. `Unicorn` is now tested with Python 3.11 to 3.14 and Django 5.2 to 6.1 [#854](https://github.com/adamghill/django-unicorn/pull/854).
