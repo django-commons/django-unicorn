@@ -6,6 +6,7 @@
 - Python 3.10 is no longer supported because it is end of life. `Unicorn` is now tested with Python 3.11 to 3.14 and Django 5.2 to 6.1 [#854](https://github.com/adamghill/django-unicorn/pull/854).
 
 **Fixes**
+- Fix a `RuntimeError` about `ContentType` when `django.contrib.auth` is not in `INSTALLED_APPS`. Since 0.68.0 those sites raised an error when the URLs were loaded.
 - Use `htmlmin2` instead of `htmlmin` for the `minify` extra. `htmlmin` can't be installed with Python 3.13 or greater. `htmlmin2` is the same code without the `cgi` module, which Python removed [#854](https://github.com/adamghill/django-unicorn/pull/854).
 - Copy lists, dictionaries, sets, models and other data objects defined on the component class for each instance when they are in `Meta.exclude` or `Meta.javascript_exclude`. They were still shared, so a change for one visitor was visible to every other visitor [#852](https://github.com/adamghill/django-unicorn/pull/852).
 - Run the query of a `QuerySet` that is defined on the component class for every request when it is in `Meta.exclude` or `Meta.javascript_exclude`. The first result was used for every visitor until the process restarted. Other querysets are not affected: they still run once for each component and keep their rows between requests [#853](https://github.com/adamghill/django-unicorn/pull/853).
