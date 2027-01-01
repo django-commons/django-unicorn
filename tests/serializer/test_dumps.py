@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from types import MappingProxyType
 from typing import cast
@@ -8,13 +8,15 @@ from typing import cast
 import pytest
 from django.db import models
 from django.db.models import Model
-from django.utils.timezone import now
 from pydantic import BaseModel
 
 from django_unicorn import serializer
 from django_unicorn.serializer import InvalidFieldAttributeError, InvalidFieldNameError
 from django_unicorn.utils import dicts_equal
 from example.coffee.models import Flavor, NewFlavor, Taste
+
+# Fixed, because milliseconds are left out of the serialized value when they are zero
+NOW = datetime(2027, 1, 2, 3, 4, 5, 123456, tzinfo=UTC)
 
 
 class SimpleTestModel(models.Model):
@@ -149,7 +151,7 @@ def test_subclass_simple_model():
 
 
 def test_complicated_model():
-    now_dt = now()
+    now_dt = NOW
     duration = timedelta(days=-1, seconds=68400)
 
     model = ComplicatedTestModel(
@@ -179,7 +181,7 @@ def test_complicated_model():
 
 
 def test_subclass_complicated_model():
-    now_dt = now()
+    now_dt = NOW
     duration = timedelta(days=-1, seconds=68400)
 
     model = SubclassComplicatedTestModel(
@@ -211,7 +213,7 @@ def test_subclass_complicated_model():
 
 
 def test_model_with_timedelta(db):  # noqa: ARG001
-    now_dt = now()
+    now_dt = NOW
     duration = timedelta(days=-1, seconds=68400)
 
     flavor = Flavor(
@@ -246,9 +248,15 @@ def test_model_with_timedelta(db):  # noqa: ARG001
     assert_dicts(expected, actual)
 
 
-def test_model_with_datetime_as_string(db):  # noqa: ARG001
-    datetime = now().strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
-    flavor = Flavor(name="name1", datetime=datetime)
+@pytest.mark.parametrize(
+    ("value", "serialized"),
+    [
+        ("2027-01-02T03:04:05.123", "2027-01-02T03:04:05.123"),
+        ("2027-01-02T03:04:05.000", "2027-01-02T03:04:05"),
+    ],
+)
+def test_model_with_datetime_as_string(db, value, serialized):  # noqa: ARG001
+    flavor = Flavor(name="name1", datetime=value)
 
     expected = {
         "flavor": {
@@ -259,7 +267,7 @@ def test_model_with_datetime_as_string(db):  # noqa: ARG001
             "decimal_value": None,
             "uuid": str(flavor.uuid),
             "date": None,
-            "datetime": datetime.replace(".000", ""),
+            "datetime": serialized,
             "time": None,
             "duration": None,
             "pk": None,
@@ -273,9 +281,15 @@ def test_model_with_datetime_as_string(db):  # noqa: ARG001
     assert_dicts(expected, actual)
 
 
-def test_model_with_time_as_string(db):  # noqa: ARG001
-    time = now().strftime("%H:%M:%S.%f")[:-3]
-    flavor = Flavor(name="name1", time=time)
+@pytest.mark.parametrize(
+    ("value", "serialized"),
+    [
+        ("03:04:05.123", "03:04:05.123"),
+        ("03:04:05.000", "03:04:05"),
+    ],
+)
+def test_model_with_time_as_string(db, value, serialized):  # noqa: ARG001
+    flavor = Flavor(name="name1", time=value)
 
     expected = {
         "flavor": {
@@ -287,7 +301,7 @@ def test_model_with_time_as_string(db):  # noqa: ARG001
             "uuid": str(flavor.uuid),
             "date": None,
             "datetime": None,
-            "time": time,
+            "time": serialized,
             "duration": None,
             "pk": None,
             "taste_set": [],
