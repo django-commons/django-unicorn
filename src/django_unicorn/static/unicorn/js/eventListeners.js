@@ -237,8 +237,10 @@ export function addActionEventListener(component, eventType) {
           }
 
           if (action.isDiscard) {
-            // Remove all existing action events in the queue
-            component.actionQueue = [];
+            // Remove all action events in the queue that are not waiting to be sent
+            component.actionQueue = component.actionQueue.filter((a) =>
+              component.isWaiting(a)
+            );
           }
 
           let actionName = action.name;
@@ -274,18 +276,15 @@ export function addActionEventListener(component, eventType) {
           });
 
           if (!action.key || action.key === toKebabCase(event.key)) {
-            if (action.isDisable) {
-              element.el.disabled = true;
-              component.actionCleanups.push(() => {
-                element.el.disabled = false;
-              });
-            }
-
-            handleLoading(component, targetElement);
-            component.callMethod(
+            const queuedAction = component.callMethod(
               actionName,
               action.debounceTime,
               targetElement.partials
+            );
+            component.showAction(
+              queuedAction,
+              targetElement,
+              action
             );
           }
         }
@@ -346,22 +345,32 @@ export function addModelEventListener(component, element, eventType) {
     if (element.model.isDefer) {
       let foundActionIdx = -1;
 
-      // Update the existing action with the current value
+      // The data doesn't contain a change that is waiting to be sent, so compare with that change
+      const waitingInput = component.getQueuedInput(
+        element.model.name,
+        (a) => component.isWaiting(a)
+      );
+      const isChanged = waitingInput
+        ? waitingInput.payload.value !== element.getValue()
+        : isDirty;
+
+      // Update the existing action with the current value. An action that is waiting to be sent
+      // keeps the value from when it happened.
       component.actionQueue.forEach((a, idx) => {
-        if (a.payload.name === element.model.name) {
+        if (a.payload.name === element.model.name && !component.isWaiting(a)) {
           a.payload.value = element.getValue();
           foundActionIdx = idx;
         }
       });
 
       // Add a new action
-      if (isDirty && foundActionIdx === -1) {
+      if (isChanged && foundActionIdx === -1) {
         component.actionQueue.push(action);
       }
 
-      // Remove the found action that isn't dirty
-      if (!isDirty && foundActionIdx > -1) {
-        component.actionQueue.splice(foundActionIdx);
+      // Remove the found action that doesn't change anything
+      if (!isChanged && foundActionIdx > -1) {
+        component.actionQueue.splice(foundActionIdx, 1);
       }
 
       return;

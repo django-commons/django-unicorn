@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**Fixes**
+- Send one request at a time for each component. An action that happened before the response of the previous one was sent with old data, so it undid the first change, e.g. three quick clicks on a counter ended at 1. Actions now wait for the response and are sent in order. Actions that are waiting, and deferred inputs, are also kept when a request fails. Actions that are waiting are dropped after a redirect, so a double click on a button that saves and redirects only saves once [#862](https://github.com/adamghill/django-unicorn/pull/862).
+- Do not overwrite an input that changed during a request [#862](https://github.com/adamghill/django-unicorn/pull/862).
+- Skip a [poll](polling.md) while the component has a request in flight [#862](https://github.com/adamghill/django-unicorn/pull/862).
+- Do not show a [delayed loading state](loading-states.md#delay) after the action is already finished [#862](https://github.com/adamghill/django-unicorn/pull/862).
+- Keep other queued actions when a deferred input is changed back to its original value [#862](https://github.com/adamghill/django-unicorn/pull/862).
+
 ## 0.71.0
 
 **Breaking changes**

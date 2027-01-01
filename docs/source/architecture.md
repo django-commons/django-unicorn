@@ -24,6 +24,8 @@ Once a model event is fired it is sent over the wire to the defined AJAX endpoin
 
 Actions follow a similar path as the models above, however there is a different JSON stucture. Also, the method, arguments, and kwargs that are passed from the front-end get parsed with a mix of `ast.parse` and `ast.literal_eval` to convert the strings into the appropriate Python types (i.e. change the string "1" to the integer `1`). After the component is re-initialized, the method is called with the passed-in arguments and kwargs. Once all of the actions have been called, the component view is re-rendered and the HTML is returned in the response.
 
+A component only has one request in flight at a time, because each request contains the data from the previous response. Actions that happen meanwhile wait and are sent in order. Different components do not wait for each other.
+
 ## HTML Diff
 
 After the AJAX endpoint returns its response, the newly rendered DOM is merged into the old DOM and input values are set again based on the new data in the AJAX response. By default, a library called `morphdom` is used to do the diffing and merging of the DOM. However, this can be overridden by setting the `MORPHER` setting to use a different library.

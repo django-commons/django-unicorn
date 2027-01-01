@@ -207,6 +207,14 @@ export class Element {
   }
 
   /**
+   * Cancel a loading state that is delayed and not visible yet.
+   */
+  cancelDelayedLoading() {
+    clearTimeout(this.loading.timer);
+    this.loading.timer = null;
+  }
+
+  /**
    * Handle loading for the element.
    * @param {bool} revert Whether or not the revert the loading class.
    */
@@ -219,6 +227,7 @@ export class Element {
           return;
         }
       } else {
+        this.cancelDelayedLoading();
         this.loading.timer = setTimeout(() => {
           this.handleInterfacer("loading", revert);
           this.loading.timer = null;
