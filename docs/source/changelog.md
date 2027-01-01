@@ -3,7 +3,7 @@
 ## Unreleased
 
 **Fixes**
-- Follow a redirect when another method is called after it in the same request, e.g. because one of them is debounced. Only the result of the last method was used, so the redirect was lost.
+- Follow a redirect when another method is called after it in the same request, e.g. because one of them is debounced. Only the result of the last method was used, so the redirect was lost [#863](https://github.com/adamghill/django-unicorn/pull/863).
 
 ## 0.71.0
 
