@@ -77,6 +77,8 @@ To avoid a server-side page refresh and update the whole url, return a `Location
 `LocationUpdate` uses [`window.history.pushState`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState) so the new url must be relative or the same origin as the original url.
 ```
 
+The Back and Forward buttons of the browser restore the data that the component had for that url, and render it again. An action that is still running is not undone on the server, but its result is ignored.
+
 ```python
 # location_update.py
 from django.shortcuts import redirect

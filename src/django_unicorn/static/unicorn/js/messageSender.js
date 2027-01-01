@@ -173,7 +173,7 @@ function sendNext(component) {
       focused = getFocusedInput(component);
       component.cleanUpActions();
 
-      if (!responseJson) {
+      if (!responseJson || component.ignoredActionQueue === actions) {
         return;
       }
 
@@ -205,25 +205,19 @@ function sendNext(component) {
         throw Error(responseJson.error);
       }
 
+      let newLocation = null;
+
       // Redirect to the specified url if it is set
       // TODO: For turbolinks support look at https://github.com/livewire/livewire/blob/f2ba1977d73429911f81b3f6363ee8f8fea5abff/js/component/index.js#L330-L336
       if (responseJson.redirect) {
         if (responseJson.redirect.url) {
           if (responseJson.redirect.refresh) {
-            if (responseJson.redirect.title) {
-              component.window.document.title = responseJson.redirect.title;
-            }
+            const { history } = component.window;
 
-            component.window.history.pushState(
-              {
-                unicorn: {
-                  componentId: component.id,
-                  data: component.data,
-                },
-              },
-              "",
-              responseJson.redirect.url
-            );
+            // Going back to the current url restores the data from before this response
+            history.replaceState(component.getHistoryState(history.state), "");
+
+            newLocation = responseJson.redirect;
           } else {
             component.window.location.href = responseJson.redirect.url;
 
@@ -278,6 +272,19 @@ function sendNext(component) {
       } else {
         component.checksum = meta;
         component.hash = responseJson.hash;
+      }
+
+      if (newLocation) {
+        if (newLocation.title) {
+          component.window.document.title = newLocation.title;
+        }
+
+        // The new url belongs to the data and checksum from this response
+        component.window.history.pushState(
+          component.getHistoryState(),
+          "",
+          newLocation.url
+        );
       }
 
       // Handle poll

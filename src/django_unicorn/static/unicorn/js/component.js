@@ -53,6 +53,8 @@ export class Component {
     this.waitingSends = [];
     // Actions in the current request, or `null` if there isn't one
     this.currentActionQueue = null;
+    // The value of `currentActionQueue` for a request with a response that should not be merged
+    this.ignoredActionQueue = null;
     // What was changed on the page for an action until there is a response
     this.actionStates = [];
     this.lastTriggeringElements = [];
@@ -560,28 +562,51 @@ export class Component {
   }
 
   /**
-   * Listens for browser `popstate` events (Back/Forward navigation) and restores
-   * the component state that was stored in the history entry. When a `LocationUpdate`
-   * is used, the component state is saved in `history.pushState`; this method
-   * retrieves that state and triggers `$refresh` so the server re-renders the
-   * component with the restored data.
+   * Gets the state for a history entry, so that `restoreHistoryState` can go back to the current data.
+   * The data is only accepted by the server with the checksum that belongs to it.
+   * @param {Object} state Existing state of the entry, which can be from other components or libraries. Optional.
+   */
+  getHistoryState(state) {
+    return {
+      ...state,
+      unicorn: {
+        ...state?.unicorn,
+        [this.id]: { data: this.data, checksum: this.checksum },
+      },
+    };
+  }
+
+  /**
+   * Restores the data of a history entry, and renders the component with it.
+   */
+  restoreHistoryState({ data, checksum }) {
+    // What is queued or in flight belongs to the page that the user left
+    this.actionQueue = [];
+    this.dropWaitingActions();
+    this.ignoredActionQueue = this.currentActionQueue;
+
+    // Copied, because `history.state` is the same object
+    this.data = JSON.parse(JSON.stringify(data));
+    this.checksum = checksum;
+    // `hash` is not restored, because it belongs to the HTML that is still on the page
+
+    this.callMethod("$refresh", 0, null, (err) => {
+      if (err) {
+        console.error(err);
+      }
+    });
+  }
+
+  /**
+   * Listens for browser `popstate` events (Back/Forward navigation) and restores the component
+   * state that was stored in the history entry by a `LocationUpdate`.
    */
   initHistoryState() {
     this.window.addEventListener("popstate", (event) => {
-      if (
-        event.state &&
-        event.state.unicorn &&
-        event.state.unicorn.componentId === this.id
-      ) {
-        // Merge the stored state back into the component data
-        Object.assign(this.data, event.state.unicorn.data);
+      const state = event.state?.unicorn?.[this.id];
 
-        // Ask the server to re-render with the restored data
-        this.callMethod("$refresh", 0, null, (err) => {
-          if (err) {
-            console.error(err);
-          }
-        });
+      if (state) {
+        this.restoreHistoryState(state);
       }
     });
   }

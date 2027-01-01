@@ -41,8 +41,10 @@ test("popstate ignores events with non-matching component id", (t) => {
     listeners[0]({
         state: {
             unicorn: {
-                componentId: "different-id",
-                data: { name: "OldValue" },
+                "different-id": {
+                    data: { name: "OldValue" },
+                    checksum: "old",
+                },
             },
         },
     });
@@ -67,16 +69,31 @@ test("popstate restores data and triggers refresh for matching component", (t) =
     listeners[0]({
         state: {
             unicorn: {
-                componentId: component.id,
-                data: previousData,
+                [component.id]: { data: previousData, checksum: "previous" },
             },
         },
     });
 
-    // The stored data should have been merged back into the component
-    t.is(component.data.name, "PreviousName");
+    // The stored data is only valid with its own checksum, and the history entry should not change with it
+    t.deepEqual(component.data, previousData);
+    t.not(component.data, previousData);
+    t.is(component.checksum, "previous");
 
     // $refresh should have been called to trigger a server re-render
     t.is(calledMethods.length, 1);
     t.is(calledMethods[0], "$refresh");
+});
+
+test("history state keeps the state of other components and libraries", (t) => {
+    const component = getComponent(html);
+    const other = { data: {}, checksum: "other" };
+
+    t.deepEqual(component.getHistoryState({ library: 1, unicorn: { other } }), {
+        library: 1,
+        unicorn: {
+            other,
+            [component.id]: { data: component.data, checksum: component.checksum },
+        },
+    });
+    t.deepEqual(Object.keys(component.getHistoryState(null)), ["unicorn"]);
 });

@@ -17,6 +17,8 @@ action in the same way. After an error, actions that were waiting are thrown awa
 - Skip a poll while a request is running.
 - Keep waiting actions after an error, and send them with the data from before it.
 - Drop waiting actions after a redirect to another page, so that a double click does not save twice.
+- Going back or forward drops waiting actions and ignores the response in flight, because both belong to the page that the
+  user left. The refresh still waits for that response.
 
 ## Consequences
 - No clicks are lost, except when a redirect does not leave the page, e.g. because it starts a download.

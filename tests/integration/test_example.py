@@ -306,6 +306,49 @@ class TestRedirects:
         expect(page).to_have_url(re.compile(r"/redirects#1$"))
         expect(page).to_have_title("1")
 
+    def test_back_and_forward(self, page: Page):
+        body = page.locator("body")
+        page.goto("/redirects")
+
+        for count in (1, 2, 3):
+            page.get_by_text("Update Location").click()
+            expect(body).to_contain_text(f"Current location count: {count}")
+
+        for count in (2, 1, 0):
+            page.go_back()
+            expect(body).to_contain_text(f"Current location count: {count}")
+
+        page.go_forward()
+        expect(body).to_contain_text("Current location count: 1")
+        expect(page).to_have_url(re.compile(r"/redirects#1$"))
+
+        # The component still works, and continues from the restored data
+        page.get_by_text("Update Location").click()
+        expect(body).to_contain_text("Current location count: 2")
+        expect(page).to_have_url(re.compile(r"/redirects#2$"))
+
+    def test_back_during_request(self, page: Page):
+        body = page.locator("body")
+        page.goto("/redirects")
+
+        for count in (1, 2):
+            page.get_by_text("Update Location").click()
+            expect(body).to_contain_text(f"Current location count: {count}")
+
+        routes = []
+        page.route("**/message/**", lambda route: routes.append(route), times=1)
+        with page.expect_request("**/message/**"):
+            page.get_by_text("Update Location").click()
+
+        page.go_back()
+        expect(page).to_have_url(re.compile(r"/redirects#1$"))
+
+        with page.expect_response(lambda r: "$refresh" in (r.request.post_data or "")):
+            routes[0].continue_()
+
+        expect(body).to_contain_text("Current location count: 1")
+        expect(page).to_have_url(re.compile(r"/redirects#1$"))
+
     def test_hash(self, page: Page):
         page.goto("/redirects")
 
