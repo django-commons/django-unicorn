@@ -37,9 +37,9 @@ async function waitFor(condition) {
  * Gets a component that is merged with the real `morphdom`, and the requests it sent. A request
  * stays in flight until `respond` is called on it.
  */
-function setup(data) {
+function setup(data, html = HTML) {
   const component = getComponent(
-    HTML,
+    html,
     undefined,
     undefined,
     data || { name: "World", deferred: "", dismissed: false, muted: 0 }
@@ -200,7 +200,6 @@ const UNUSUAL_RESPONSES = {
   "an error in the response": () => ({ error: "Something failed" }),
   "a 304": () => ({ status: 304 }),
   "a stale epoch": (request) => ok(request, 1, {}, { meta: "checksum-1:hash-1:1" }),
-  "a redirect": (request) => ok(request, 1, {}, { redirect: { url: "#" } }),
 };
 
 Object.entries(UNUSUAL_RESPONSES).forEach(([name, getResponse]) => {
@@ -391,4 +390,156 @@ serial("polls do not pile up behind a slow request", async (t) => {
   await waitFor(() => requests.length === 2);
   clearInterval(component.poll.timer);
   t.deepEqual(names(requests[1]), ["poll"]);
+});
+
+serial("waiting actions are dropped after a redirect", async (t) => {
+  const { component, requests, $ } = setup();
+
+  $("a").click();
+  await waitFor(() => requests.length === 1);
+  $("b").click();
+  await wait(20);
+  t.true($("b").disabled);
+
+  requests[0].respond(ok(requests[0], 1, {}, { redirect: { url: "#" } }));
+  await waitFor(() => component.currentActionQueue === null);
+  await wait(20);
+
+  t.is(requests.length, 1);
+  t.false($("b").disabled);
+
+  // The page can still be there, e.g. after a download
+  $("a").click();
+  await waitFor(() => requests.length === 2);
+  t.deepEqual(names(requests[1]), ["a"]);
+});
+
+serial("a waiting action keeps the value of a deferred input", async (t) => {
+  const { component, requests, $ } = setup();
+
+  $("a").click();
+  await waitFor(() => requests.length === 1);
+  type($("deferred"), "milk");
+  $("b").click();
+  await wait(20);
+  type($("deferred"), "eggs");
+
+  requests[0].respond(ok(requests[0], 1));
+  await waitFor(() => requests.length === 2);
+  t.deepEqual(names(requests[1]), ["milk", "b"]);
+
+  requests[1].respond(ok(requests[1], 2, { deferred: "milk" }));
+  await waitFor(() => component.checksum === "checksum-2");
+  await wait();
+  t.is($("deferred").value, "eggs");
+
+  $("a").click();
+  await waitFor(() => requests.length === 3);
+  t.deepEqual(names(requests[2]), ["eggs", "a"]);
+});
+
+serial("a deferred input can be changed back while its change is waiting", async (t) => {
+  const { component, requests, $ } = setup();
+
+  $("a").click();
+  await waitFor(() => requests.length === 1);
+  type($("deferred"), "milk");
+  $("b").click();
+  await wait(20);
+
+  // Empty is the value in the data, but not the one that is waiting
+  type($("deferred"), "");
+  t.is(component.getQueuedInput("deferred").payload.value, "");
+
+  // And this is the value that is waiting, so there is nothing to add
+  type($("deferred"), "milk");
+  t.is(component.actionQueue.length, 2);
+});
+
+const LAZY_HTML = HTML.replace("unicorn:model.debounce-1", "unicorn:model.lazy");
+
+/** Queues "abc" for a lazy input behind a request, and then types "abcd" without leaving it. */
+async function editAgain({ component, requests, $ }) {
+  const { Event } = component.document.defaultView;
+
+  $("a").click();
+  await waitFor(() => requests.length === 1);
+  $("name").focus();
+  $("name").value = "abc";
+  $("name").blur();
+  await wait(20);
+  $("name").focus();
+  $("name").value = "abcd";
+  $("name").dispatchEvent(new Event("input"));
+}
+
+serial("a response does not undo typing in the same component", async (t) => {
+  const edited = setup(undefined, LAZY_HTML);
+  const { component, requests, $ } = edited;
+  await editAgain(edited);
+
+  requests[0].respond(
+    ok(requests[0], 1, { name: "server" }, { dom: LAZY_HTML.replace("checksum-0", "checksum-1") })
+  );
+  await waitFor(() => requests.length === 2);
+
+  t.deepEqual(names(requests[1]), ["abc"]);
+  t.is($("name").value, "abcd");
+  t.true($("name").classList.contains("dirty"));
+});
+
+serial("a response does not change what is queued in an unrelated component", async (t) => {
+  const edited = setup(undefined, LAZY_HTML);
+  await editAgain(edited);
+  edited.$("name").blur();
+  edited.$("name").value = "set by a script";
+  const other = setup();
+  components.edited = edited.component;
+
+  other.$("a").click();
+  await waitFor(() => other.requests.length === 1);
+  other.requests[0].respond(ok(other.requests[0], 1));
+  await waitFor(() => other.component.currentActionQueue === null);
+
+  t.is(edited.$("name").value, "set by a script");
+  delete components.edited;
+});
+
+const rows = (ids, attributes = () => "") => `
+<div unicorn:id="5jypjiyb" unicorn:name="text-inputs" unicorn:meta="checksum-0">
+  ${ids
+    .map(
+      (id) =>
+        `<p><button ${attributes(id)} unicorn:click.disable="remove(${id})">${id}</button></p>`
+    )
+    .join("")}
+</div>`;
+
+Object.entries({
+  "without keys": () => "",
+  "with keys": (id) => `unicorn:key="row-${id}"`,
+}).forEach(([name, attributes]) => {
+  serial(`the clicked row stays disabled when another is removed, ${name}`, async (t) => {
+    const { component, requests } = setup({}, rows([1, 2, 3], attributes));
+    const buttons = () => [...component.root.querySelectorAll("button")];
+    const disabled = () =>
+      buttons()
+        .filter((b) => b.disabled)
+        .map((b) => b.textContent);
+
+    buttons()[0].click();
+    await waitFor(() => requests.length === 1);
+    buttons()[1].click();
+    await wait(20);
+    t.deepEqual(disabled(), ["1", "2"]);
+
+    requests[0].respond(ok(requests[0], 1, {}, { dom: rows([2, 3], attributes) }));
+    await waitFor(() => requests.length === 2);
+    t.deepEqual(disabled(), ["2"]);
+
+    requests[1].respond(ok(requests[1], 2, {}, { dom: rows([3], attributes) }));
+    await waitFor(() => component.currentActionQueue === null);
+    t.deepEqual(buttons().map((b) => b.textContent), ["3"]);
+    t.deepEqual(disabled(), []);
+  });
 });

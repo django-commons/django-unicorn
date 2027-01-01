@@ -284,7 +284,7 @@ export function addActionEventListener(component, eventType) {
             component.showAction(
               queuedAction,
               targetElement,
-              action.isDisable ? element.el : null
+              action
             );
           }
         }
@@ -345,21 +345,31 @@ export function addModelEventListener(component, element, eventType) {
     if (element.model.isDefer) {
       let foundActionIdx = -1;
 
-      // Update the existing action with the current value
+      // The data doesn't contain a change that is waiting to be sent, so compare with that change
+      const waitingInput = component.getQueuedInput(
+        element.model.name,
+        (a) => component.isWaiting(a)
+      );
+      const isChanged = waitingInput
+        ? waitingInput.payload.value !== element.getValue()
+        : isDirty;
+
+      // Update the existing action with the current value. An action that is waiting to be sent
+      // keeps the value from when it happened.
       component.actionQueue.forEach((a, idx) => {
-        if (a.payload.name === element.model.name) {
+        if (a.payload.name === element.model.name && !component.isWaiting(a)) {
           a.payload.value = element.getValue();
           foundActionIdx = idx;
         }
       });
 
       // Add a new action
-      if (isDirty && foundActionIdx === -1) {
+      if (isChanged && foundActionIdx === -1) {
         component.actionQueue.push(action);
       }
 
-      // Remove the found action that isn't dirty
-      if (!isDirty && foundActionIdx > -1) {
+      // Remove the found action that doesn't change anything
+      if (!isChanged && foundActionIdx > -1) {
         component.actionQueue.splice(foundActionIdx, 1);
       }
 

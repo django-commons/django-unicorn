@@ -16,9 +16,10 @@ action in the same way. After an error, actions that were waiting are thrown awa
 - Build the payload when it is sent, not when the action happens, so that it has the latest data and checksum.
 - Skip a poll while a request is running.
 - Keep waiting actions after an error, and send them with the data from before it.
+- Drop waiting actions after a redirect to another page, so that a double click does not save twice.
 
 ## Consequences
-- No clicks are lost.
+- No clicks are lost, except when a redirect does not leave the page, e.g. because it starts a download.
 - A slow action delays the next one on the same component. Livewire has the same default, and
   [`#[Async]`](https://livewire.laravel.com/docs/4.x/attribute-async) to opt out. Add that only if someone needs it.
 - Parents and children share state but not a queue. A child's response can update its parent while the parent has a request

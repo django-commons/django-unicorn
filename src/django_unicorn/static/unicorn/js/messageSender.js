@@ -66,18 +66,43 @@ function takeNext(component) {
 }
 
 /**
- * Allows the component to send again, after any kind of response, and sends what is waiting.
+ * Gets the text input that is being edited, or `null`.
  */
-function finish(component) {
+function getFocusedInput(component) {
+  const el = component.root.getRootNode().activeElement;
+
+  if (
+    !el ||
+    typeof el.value !== "string" ||
+    ["radio", "checkbox", "select-multiple"].includes(el.type)
+  ) {
+    return null;
+  }
+
+  return { el, value: el.value };
+}
+
+/**
+ * Allows the component to send again, after any kind of response, and sends what is waiting.
+ * @param {Component} component Component that sent the request.
+ * @param {[HTMLElement]} mergedEls Elements that the response was merged into.
+ * @param {Object} focused The result of `getFocusedInput` before merging.
+ */
+function finish(component, mergedEls, focused) {
   component.currentActionQueue = null;
   component.lastTriggeringElements = component.lastTriggeringElements.filter(
     (element) => component.getQueuedInput(element.model.name)
   );
 
   // Merging a response can also update the parents and children of the component
-  new Set([component, ...Object.values(components)]).forEach((c) =>
-    c.restoreQueuedState()
-  );
+  new Set([component, ...Object.values(components)]).forEach((c) => {
+    if (
+      c === component ||
+      mergedEls.some((el) => el.contains(c.root) || c.root.contains(el))
+    ) {
+      c.restoreQueuedState(focused);
+    }
+  });
 
   if (component.waitingSends.length > 0) {
     sendNext(component);
@@ -107,6 +132,9 @@ function sendNext(component) {
 
   // Nothing above this can leave the component blocked if it throws
   component.currentActionQueue = actions;
+
+  const mergedEls = [];
+  let focused = null;
 
   return fetch(component.syncUrl, {
     method: "POST",
@@ -142,6 +170,7 @@ function sendNext(component) {
       );
     })
     .then((responseJson) => {
+      focused = getFocusedInput(component);
       component.cleanUpActions();
 
       if (!responseJson) {
@@ -198,7 +227,9 @@ function sendNext(component) {
           } else {
             component.window.location.href = responseJson.redirect.url;
 
-            // Prevent anything else from happening if there is a url redirect
+            // Prevent anything else from happening if there is a url redirect, e.g. saving again
+            // after a double click
+            component.dropWaitingActions();
             return;
           }
         } else if (responseJson.redirect.hash) {
@@ -281,6 +312,7 @@ function sendNext(component) {
 
           if (parent.dom) {
             parentComponent.morphRoot(parent.dom);
+            mergedEls.push(parentComponent.root);
 
             parentComponent.loadingEls.forEach((loadingElement) => {
               if (loadingElement.loading.hide) {
@@ -349,6 +381,7 @@ function sendNext(component) {
 
           if (targetDom) {
             component.morph(targetDom, partial.dom);
+            mergedEls.push(targetDom);
           }
         }
 
@@ -357,6 +390,7 @@ function sendNext(component) {
         }
       } else if (rerenderedComponent) {
         component.morphRoot(rerenderedComponent);
+        mergedEls.push(component.root);
       }
 
       component.triggerLifecycleEvent("updated");
@@ -411,5 +445,5 @@ function sendNext(component) {
 
       callbacks.forEach((callback) => callback(null, null, err));
     })
-    .finally(() => finish(component));
+    .finally(() => finish(component, mergedEls, focused));
 }

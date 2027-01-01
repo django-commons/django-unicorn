@@ -289,31 +289,74 @@ export class Component {
   /**
    * Gets the queued change for a model, or `undefined` if everything is sent.
    * @param {String} name Name of the model.
+   * @param {Function} filter Only look at the actions that this returns `true` for. Optional.
    */
-  getQueuedInput(name) {
+  getQueuedInput(name, filter = () => true) {
     return this.actionQueue
       .filter((a) => a.type === "syncInput" && a.payload.name === name)
+      .filter(filter)
       .pop();
+  }
+
+  /**
+   * Removes the actions that are waiting for the current request to finish.
+   */
+  dropWaitingActions() {
+    this.actionQueue = this.actionQueue.filter((a) => !this.isWaiting(a));
+    this.waitingSends = [];
+    this.cleanUpActions();
   }
 
   /**
    * Shows that an action is queued or sent: disables the element and shows loading states.
    * @param {Object} action Action in the queue.
    * @param {Element} targetElement Element that triggered the action. Can be `null`.
-   * @param {HTMLElement} disabledEl Element to disable. Optional.
+   * @param {Object} elementAction Action of the element, e.g. its name and if it disables. Optional.
    */
-  showAction(action, targetElement, disabledEl) {
-    const state = { action, targetElement, disabledEl };
+  showAction(action, targetElement, elementAction) {
+    const state = {
+      action,
+      targetElement,
+      name: elementAction?.name,
+      isDisable: !!elementAction?.isDisable,
+    };
     this.actionStates.push(state);
     this.applyActionState(state);
   }
 
-  applyActionState({ targetElement, disabledEl }) {
-    if (disabledEl) {
-      disabledEl.disabled = true;
+  applyActionState({ targetElement, isDisable }) {
+    if (targetElement && isDisable) {
+      targetElement.el.disabled = true;
     }
 
     handleLoading(this, targetElement);
+  }
+
+  /**
+   * Finds the element that triggered an action after a response is merged. Elements without an id
+   * or key are reused by position, so the same DOM element can now belong to e.g. another row.
+   * Returns `null` if it can't be found.
+   */
+  findActionElement({ targetElement, name }) {
+    if (!targetElement) {
+      return null;
+    }
+
+    const actionEvents = Object.values(this.actionEvents).flat();
+    const sameId = actionEvents.find(({ element }) =>
+      element.isSameId(targetElement)
+    );
+
+    if (sameId) {
+      return sameId.element;
+    }
+
+    const sameName = actionEvents.filter(({ action }) => action.name === name);
+    const found =
+      sameName.find(({ element }) => element.isSame(targetElement)) ||
+      (sameName.length === 1 && sameName[0]);
+
+    return found ? found.element : null;
   }
 
   /**
@@ -324,12 +367,12 @@ export class Component {
 
     this.actionStates
       .filter((state) => !isQueued(state))
-      .forEach(({ targetElement, disabledEl }) => {
-        if (disabledEl) {
-          disabledEl.disabled = false;
-        }
-
+      .forEach(({ targetElement, isDisable }) => {
         if (targetElement) {
+          if (isDisable) {
+            targetElement.el.disabled = false;
+          }
+
           targetElement.cancelDelayedLoading();
         }
       });
@@ -340,15 +383,23 @@ export class Component {
   /**
    * Restores what belongs to actions that are still in the queue, because merging a response
    * resets the whole component.
+   * @param {Object} focused The focused input before merging: its `el` and `value`. Optional.
    */
-  restoreQueuedState() {
+  restoreQueuedState(focused) {
     if (this.actionQueue.length === 0) {
       return;
     }
 
     this.actionStates
       .filter(({ action }) => this.actionQueue.includes(action))
-      .forEach((state) => this.applyActionState(state));
+      .forEach((state) => {
+        if (state.targetElement) {
+          state.targetElement.cancelDelayedLoading();
+          state.targetElement = this.findActionElement(state);
+        }
+
+        this.applyActionState(state);
+      });
 
     this.modelEls.forEach((element) => {
       const queuedInput = this.getQueuedInput(element.model.name);
@@ -356,7 +407,16 @@ export class Component {
       if (queuedInput) {
         this.setValue(element);
 
-        if (this.data[element.model.name] !== queuedInput.payload.value) {
+        // It can be edited after the change was queued, e.g. a lazy model that is focused again
+        if (
+          focused &&
+          element.isSameEl(focused.el) &&
+          element.getValue() !== focused.value
+        ) {
+          element.setValue(focused.value);
+        }
+
+        if (this.data[element.model.name] !== element.getValue()) {
           element.handleDirty();
           handleDirty(this, element);
         }
@@ -592,8 +652,14 @@ export class Component {
 
     if (queuedInput) {
       // A list is from a `select` with multiple options, which merging doesn't change
-      if (!Array.isArray(queuedInput.payload.value)) {
-        element.setValue(queuedInput.payload.value);
+      // and setting the same value can remove text that isn't valid yet, e.g. "-" in a number input
+      const { value } = queuedInput.payload;
+
+      if (
+        !Array.isArray(value) &&
+        (element.el.type === "radio" || element.getValue() !== value)
+      ) {
+        element.setValue(value);
       }
 
       return;
