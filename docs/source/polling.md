@@ -1,6 +1,6 @@
 # Polling
 
-`unicorn:poll` can be added to the root `div` element of a component to have it refresh the component automatically every 2 seconds. The polling is smart enough that it won't poll when the page is inactive.
+`unicorn:poll` can be added to the root `div` element of a component to have it refresh the component automatically every 2 seconds. The polling is smart enough that it won't poll when the page is inactive. A poll is skipped when the component is still waiting for a response.
 
 ```python
 # polling.py

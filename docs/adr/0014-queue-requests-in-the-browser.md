@@ -1,20 +1,24 @@
 # 0014. Send one request at a time per component, from the browser
 
-Status: Proposed · 2026-12-30 · relates to [0013](0013-no-request-queue-on-the-server.md), [#111](https://github.com/django-commons/django-unicorn/issues/111)
+Status: Prototype · 2026-12-30 · relates to [0013](0013-no-request-queue-on-the-server.md), [#111](https://github.com/django-commons/django-unicorn/issues/111)
 
 ## Context
 Three quick clicks on a counter send three requests at once, all with `count: 0`, so it ends at 1. A poll can overlap an
 action in the same way. After an error, actions that were waiting are thrown away.
 
 ## Decision
-- One request in flight per component. Actions that happen meanwhile wait, and are sent together in the next request.
+- One request in flight per component. Actions that happen meanwhile wait, and are sent in order.
+- Inputs that wait are sent together, but each method call gets its own request. The server only returns the result of the
+  last method in a request, so a redirect from an earlier one would be lost. Returning every result would allow one
+  request for all of them.
 - Build the payload when it is sent, not when the action happens, so that it has the latest data and checksum.
 - Skip a poll while a request is running.
-- Keep waiting actions after an error.
+- Keep waiting actions after an error, and send them with the data from before it.
 
 ## Consequences
-- No clicks are lost, and there are fewer requests.
+- No clicks are lost.
 - A slow action delays the next one on the same component. Livewire has the same default, and
   [`#[Async]`](https://livewire.laravel.com/docs/4.x/attribute-async) to opt out. Add that only if someone needs it.
-- Parents and children share state, so decide whether a tree shares one queue.
-- Needs a browser test with a slow action that fails without the change.
+- Parents and children share state but not a queue. A child's response can update its parent while the parent has a request
+  in flight, and the parent's response then replaces that update. Not solved: one queue for a tree would make unrelated
+  children wait for each other.

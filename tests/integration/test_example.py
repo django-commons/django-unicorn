@@ -180,6 +180,44 @@ class TestValidation:
         expect(component).to_contain_text("{{ text }}: hello")
 
 
+class TestSlowRequest:
+    """`slow_update` takes 0.8 seconds, so what happens next is before its response."""
+
+    @pytest.fixture(autouse=True)
+    def button(self, page: Page, browser_errors):  # noqa: ARG002
+        page.goto("/polling")
+
+        with page.expect_response(lambda r: "polling_disabled=True" in (r.request.post_data or "")):
+            page.get_by_role("button", name="Disable Polling").click()
+
+        return page.get_by_role("button", name="Increase counter")
+
+    def test_quick_clicks_are_all_counted(self, button):
+        for _ in range(3):
+            button.click()
+
+        expect(button).to_have_text("Increase counter: 3")
+
+    def test_next_action_keeps_the_change(self, page: Page, button):
+        button.click()
+
+        with page.expect_response(lambda r: "polling_disabled=False" in (r.request.post_data or "")):
+            page.get_by_role("button", name="Enable Polling").click()
+
+        expect(button).to_have_text("Increase counter: 1")
+
+    def test_typing_is_kept(self, page: Page, button):
+        text_input = page.locator("#dateExampleId")
+
+        with page.expect_response(lambda r: "slow_update" in (r.request.post_data or "")):
+            button.click()
+            text_input.fill("2024-01-02T03:04:05")
+
+        expect(button).to_have_text("Increase counter: 1")
+        expect(text_input).to_have_value(re.compile("2024-01-02T03:04:05"))
+        expect(page.locator("[unicorn\\:id]")).to_contain_text("date_example: 2024-01-02T03:04:05")
+
+
 def test_polling(page: Page):
     page.goto("/polling")
     messages = page.locator(".messages")

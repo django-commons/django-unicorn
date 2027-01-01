@@ -1,86 +1,67 @@
-
 import test from "ava";
 import fetchMock from "fetch-mock";
 import { getComponent } from "../utils.js";
 import { send } from "../../../src/django_unicorn/static/unicorn/js/messageSender.js";
 
-test("race condition: later response overwrites newer one", async (t) => {
-    const html = `
+const HTML = `
 <input type="hidden" name="csrfmiddlewaretoken" value="asdf">
 <div unicorn:id="race-condition-id" unicorn:name="race-condition" unicorn:meta="meta">
     <input unicorn:model='name'></input>
 </div>
   `;
 
-    const component = getComponent(html, "race-condition-id", "race-condition");
+const syncInput = (value) => ({
+  type: "syncInput",
+  payload: { name: "name", value },
+});
 
-    // Set initial data
-    component.data.name = "";
+test.serial("race condition: an older value never replaces a newer one", async (t) => {
+  const component = getComponent(HTML, "race-condition-id", "race-condition");
+  // The default walker replaces `getAttribute`, so the root can't be found for a second response
+  component.walker = () => {};
+  const history = [];
+  let respondToFirst;
 
-    // Queue first action "a"
-    const action1 = {
-        type: "syncInput",
-        payload: { name: "name", value: "a" },
-    };
-    component.actionQueue.push(action1);
+  global.fetch = fetchMock
+    .sandbox()
+    .postOnce(
+      "/test/race-condition",
+      new Promise((resolve) => {
+        respondToFirst = () =>
+          resolve({ data: { name: "a" }, epoch: Date.now() + 1000 });
+      })
+    )
+    .postOnce(
+      "/test/race-condition",
+      () => ({ data: { name: "ab" }, epoch: Date.now() + 2000 }),
+      { overwriteRoutes: false }
+    );
 
-    // Mock fetch for first request (slow)
-    const res1 = {
-        id: "race-condition-id",
-        data: { name: "a" },
-        errors: {},
-        return: {},
-        epoch: Date.now() + 1000,
-    };
+  component.actionQueue.push(syncInput("a"));
+  send(component, () => history.push(component.data.name));
 
-    // Create a promise to control when the first response resolves
-    let resolveReq1;
-    const req1Promise = new Promise((resolve) => {
-        resolveReq1 = resolve;
-    });
+  component.actionQueue.push(syncInput("ab"));
+  const second = new Promise((resolve) => {
+    send(component, () => resolve(history.push(component.data.name)));
+  });
 
-    const sandbox = fetchMock.sandbox();
-    global.fetch = sandbox;
+  respondToFirst();
+  await second;
 
-    sandbox.postOnce("/test/race-condition", req1Promise.then(() => res1));
+  t.deepEqual(history, ["a", "ab"]);
+  t.is(component.data.name, "ab");
+});
 
-    // Send first request
-    const send1 = send(component);
+test.serial("race condition: a response that is older than the last one is ignored", async (t) => {
+  const component = getComponent(HTML, "race-condition-id", "race-condition");
+  component.data.name = "ab";
+  component.latestActionEpoch = 2000;
+  global.fetch = fetchMock
+    .sandbox()
+    .post("/test/race-condition", { data: { name: "a" }, epoch: 1000 });
 
-    // Queue second action "ab"
-    const action2 = {
-        type: "syncInput",
-        payload: { name: "name", value: "ab" },
-    };
-    component.actionQueue.push(action2);
+  component.actionQueue.push(syncInput("a"));
+  await send(component);
 
-    // Mock fetch for second request (fast)
-    const res2 = {
-        id: "race-condition-id",
-        data: { name: "ab" }, // This is the newer state
-        errors: {},
-        return: {},
-        epoch: Date.now() + 2000,
-    };
-
-    sandbox.postOnce("/test/race-condition", res2, { overwriteRoutes: false });
-
-    // Send second request
-    const send2 = send(component);
-
-    // Wait for send2 to complete (it should use the fast response)
-    await send2;
-
-    // At this point, component.data.name should be "ab"
-    t.is(component.data.name, "ab");
-
-    // Now resolve the first request (the slow one)
-    resolveReq1();
-    await send1;
-
-    // WITHOUT FIX: component.data.name will be "a" (stale)
-    // WITH FIX: component.data.name should still be "ab"
-    t.is(component.data.name, "ab", "Stale response overwrote newer state");
-
-    fetchMock.reset();
+  t.is(component.data.name, "ab", "Stale response overwrote newer state");
 });

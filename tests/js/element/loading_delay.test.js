@@ -5,13 +5,17 @@ import { getComponent } from "../utils.js";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-test("loading delay shows after timeout", async (t) => {
+// `fetch` is a global, so these tests can't run at the same time
+test.serial("loading delay shows after timeout", async (t) => {
     const html = `
     <div unicorn:id="5jypjiyb" unicorn:name="text-inputs" unicorn:meta="GXzew3Km">
       <button unicorn:click='test()' u:loading.class="loading" u:loading.delay-100></button>
     </div>`;
     const component = getComponent(html);
     const { el } = component.actionEvents.click[0].element;
+
+    // The request takes longer than the loading delay
+    global.fetch = () => new Promise(() => {});
 
     // Initial state: not loading
     t.is(el.classList.length, 0);
@@ -32,7 +36,7 @@ test("loading delay shows after timeout", async (t) => {
     t.is(el.classList[0], "loading");
 });
 
-test("loading delay does not show if action takes less time", async (t) => {
+test.serial("loading delay does not show if action takes less time", async (t) => {
     const html = `
     <div unicorn:id="5jypjiyb" unicorn:name="text-inputs" unicorn:meta="GXzew3Km">
       <button unicorn:click='test()' u:loading.class="loading" u:loading.delay-200></button>
@@ -66,5 +70,10 @@ test("loading delay does not show if action takes less time", async (t) => {
     t.is(el.classList.length, 0);
 
     await sendPromise;
+
+    // And it should not show after the action is finished
+    await delay(150);
+    t.is(el.classList.length, 0);
+
     fetchMock.reset();
 });

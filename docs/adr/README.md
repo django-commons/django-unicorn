@@ -40,7 +40,7 @@ PRs and issues. Their dates are when the decision was made.
 
 | # | Decision | Status |
 |---|---|---|
-| 0014 | [Send one request at a time per component, from the browser](0014-queue-requests-in-the-browser.md) | Proposed |
+| 0014 | [Send one request at a time per component, from the browser](0014-queue-requests-in-the-browser.md) | Prototype |
 | 0015 | [The browser can only change properties that are meant to be changed](0015-explicit-writable-properties.md) | Proposed |
 | 0016 | [Restore template arguments from the page, and remove the caches in process memory](0016-remove-the-process-caches.md) | Prototype (removing the caches: Proposed) |
 | 0017 | [Read and write the cache once per request](0017-batch-the-cache.md) | Proposed |

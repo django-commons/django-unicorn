@@ -3,6 +3,8 @@ import { Element } from "./element.js";
 import {
   addActionEventListener,
   addModelEventListener,
+  handleDirty,
+  handleLoading,
 } from "./eventListeners.js";
 import { components, lifecycleEvents } from "./store.js";
 import { send } from "./messageSender.js";
@@ -45,9 +47,14 @@ export class Component {
     this.return = {};
     this.poll = {};
 
+    // Actions that are not sent yet
     this.actionQueue = [];
-    this.actionCleanups = [];
+    // Calls to `send` that wait for the current request: the actions (also in `actionQueue`) and the callback
+    this.waitingSends = [];
+    // Actions in the current request, or `null` if there isn't one
     this.currentActionQueue = null;
+    // What was changed on the page for an action until there is a response
+    this.actionStates = [];
     this.lastTriggeringElements = [];
 
     this.actionEvents = {};
@@ -272,7 +279,93 @@ export class Component {
   }
 
   /**
-   * Calls the method for a particular component.
+   * Whether the action waits for the current request to finish. Other actions in the queue are
+   * not ready to be sent, e.g. because they are debounced or deferred.
+   */
+  isWaiting(action) {
+    return this.waitingSends.some(({ actions }) => actions.includes(action));
+  }
+
+  /**
+   * Gets the queued change for a model, or `undefined` if everything is sent.
+   * @param {String} name Name of the model.
+   */
+  getQueuedInput(name) {
+    return this.actionQueue
+      .filter((a) => a.type === "syncInput" && a.payload.name === name)
+      .pop();
+  }
+
+  /**
+   * Shows that an action is queued or sent: disables the element and shows loading states.
+   * @param {Object} action Action in the queue.
+   * @param {Element} targetElement Element that triggered the action. Can be `null`.
+   * @param {HTMLElement} disabledEl Element to disable. Optional.
+   */
+  showAction(action, targetElement, disabledEl) {
+    const state = { action, targetElement, disabledEl };
+    this.actionStates.push(state);
+    this.applyActionState(state);
+  }
+
+  applyActionState({ targetElement, disabledEl }) {
+    if (disabledEl) {
+      disabledEl.disabled = true;
+    }
+
+    handleLoading(this, targetElement);
+  }
+
+  /**
+   * Cleans up after the actions that are not in the queue anymore.
+   */
+  cleanUpActions() {
+    const isQueued = ({ action }) => this.actionQueue.includes(action);
+
+    this.actionStates
+      .filter((state) => !isQueued(state))
+      .forEach(({ targetElement, disabledEl }) => {
+        if (disabledEl) {
+          disabledEl.disabled = false;
+        }
+
+        if (targetElement) {
+          targetElement.cancelDelayedLoading();
+        }
+      });
+
+    this.actionStates = this.actionStates.filter(isQueued);
+  }
+
+  /**
+   * Restores what belongs to actions that are still in the queue, because merging a response
+   * resets the whole component.
+   */
+  restoreQueuedState() {
+    if (this.actionQueue.length === 0) {
+      return;
+    }
+
+    this.actionStates
+      .filter(({ action }) => this.actionQueue.includes(action))
+      .forEach((state) => this.applyActionState(state));
+
+    this.modelEls.forEach((element) => {
+      const queuedInput = this.getQueuedInput(element.model.name);
+
+      if (queuedInput) {
+        this.setValue(element);
+
+        if (this.data[element.model.name] !== queuedInput.payload.value) {
+          element.handleDirty();
+          handleDirty(this, element);
+        }
+      }
+    });
+  }
+
+  /**
+   * Calls the method for a particular component. Returns the queued action.
    */
   callMethod(methodName, debounceTime, partials, errCallback) {
     const action = {
@@ -294,6 +387,8 @@ export class Component {
         this.setModelValues(triggeringElements, true, true);
       }
     });
+
+    return action;
   }
 
   /**
@@ -432,10 +527,10 @@ export class Component {
   }
 
   /**
-   * Starts polling and handles stopping the polling if there is an error.
+   * Calls the poll method, unless a request is in flight. Otherwise polls would pile up behind a slow request.
    */
-  startPolling(fireImmediately) {
-    if (fireImmediately && this.isPollEnabled()) {
+  callPollMethod() {
+    if (this.isPollEnabled() && !this.currentActionQueue) {
       this.callMethod(
         this.poll.method,
         0,
@@ -443,17 +538,20 @@ export class Component {
         this.handlePollError
       );
     }
+  }
 
-    this.poll.timer = setInterval(() => {
-      if (this.isPollEnabled()) {
-        this.callMethod(
-          this.poll.method,
-          0,
-          this.poll.partials,
-          this.handlePollError
-        );
-      }
-    }, this.poll.timing);
+  /**
+   * Starts polling and handles stopping the polling if there is an error.
+   */
+  startPolling(fireImmediately) {
+    if (fireImmediately) {
+      this.callPollMethod();
+    }
+
+    this.poll.timer = setInterval(
+      () => this.callPollMethod(),
+      this.poll.timing
+    );
   }
 
   /**
@@ -480,11 +578,24 @@ export class Component {
 
   /**
    * Sets the value of an element. Tries to deal with HTML weirdnesses.
-   * @param {Element} element Element to set value to (value retrieved from `component.data`).
+   *
+   * The value comes from `component.data`, unless there is a newer one that is not sent yet.
+   * @param {Element} element Element to set value to.
    */
   setValue(element) {
     if (isEmpty(element.model)) {
       // Don't try to set the value if there isn't a model on the element
+      return;
+    }
+
+    const queuedInput = this.getQueuedInput(element.model.name);
+
+    if (queuedInput) {
+      // A list is from a `select` with multiple options, which merging doesn't change
+      if (!Array.isArray(queuedInput.payload.value)) {
+        element.setValue(queuedInput.payload.value);
+      }
+
       return;
     }
 

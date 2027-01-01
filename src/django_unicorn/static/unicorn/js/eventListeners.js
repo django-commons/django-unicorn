@@ -237,8 +237,10 @@ export function addActionEventListener(component, eventType) {
           }
 
           if (action.isDiscard) {
-            // Remove all existing action events in the queue
-            component.actionQueue = [];
+            // Remove all action events in the queue that are not waiting to be sent
+            component.actionQueue = component.actionQueue.filter((a) =>
+              component.isWaiting(a)
+            );
           }
 
           let actionName = action.name;
@@ -274,18 +276,15 @@ export function addActionEventListener(component, eventType) {
           });
 
           if (!action.key || action.key === toKebabCase(event.key)) {
-            if (action.isDisable) {
-              element.el.disabled = true;
-              component.actionCleanups.push(() => {
-                element.el.disabled = false;
-              });
-            }
-
-            handleLoading(component, targetElement);
-            component.callMethod(
+            const queuedAction = component.callMethod(
               actionName,
               action.debounceTime,
               targetElement.partials
+            );
+            component.showAction(
+              queuedAction,
+              targetElement,
+              action.isDisable ? element.el : null
             );
           }
         }
@@ -361,7 +360,7 @@ export function addModelEventListener(component, element, eventType) {
 
       // Remove the found action that isn't dirty
       if (!isDirty && foundActionIdx > -1) {
-        component.actionQueue.splice(foundActionIdx);
+        component.actionQueue.splice(foundActionIdx, 1);
       }
 
       return;

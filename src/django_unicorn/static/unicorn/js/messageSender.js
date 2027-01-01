@@ -1,35 +1,102 @@
+import { components } from "./store.js";
 import { $, getCsrfToken, hasValue, isFunction } from "./utils.js";
 
+const hasMethodCall = (actions) => actions.some((a) => a.type === "callMethod");
+const hasPartials = (actions) =>
+  actions.some((a) => a.partials && a.partials.length > 0);
+
 /**
- * Calls the message endpoint and merges the results into the document.
+ * Sends the queued actions to the message endpoint and merges the results into the document.
+ *
+ * A component has one request in flight at a time, because every request contains the state that
+ * the previous response returned. Actions that happen meanwhile wait in `component.actionQueue`.
+ *
+ * Returns a promise for the request, or nothing if the actions have to wait.
  */
 export function send(component, callback) {
+  const actions = component.actionQueue.filter((a) => !component.isWaiting(a));
+
   // Prevent network call when there isn't an action
-  if (component.actionQueue.length === 0) {
+  if (actions.length === 0) {
     return;
   }
 
-  // Prevent network call when the action queue gets repeated
-  if (component.currentActionQueue === component.actionQueue) {
+  component.waitingSends.push({ actions, callback });
+
+  if (component.currentActionQueue) {
     return;
   }
+
+  return sendNext(component);
+}
+
+/**
+ * Takes the actions for the next request out of the queue.
+ *
+ * Inputs that changed while waiting are sent together. A method call gets its own request, because
+ * the server only returns the result (e.g. a redirect) of the last one. Actions with and without
+ * partials are not combined, because then only the partials would be updated.
+ */
+function takeNext(component) {
+  const actions = [];
+  const callbacks = [];
+
+  while (component.waitingSends.length > 0) {
+    const next = component.waitingSends[0];
+
+    if (
+      actions.length > 0 &&
+      (hasMethodCall(actions) ||
+        hasMethodCall(next.actions) ||
+        hasPartials(actions) !== hasPartials(next.actions))
+    ) {
+      break;
+    }
+
+    component.waitingSends.shift();
+    actions.push(...next.actions);
+    callbacks.push(next.callback);
+  }
+
+  component.actionQueue = component.actionQueue.filter(
+    (a) => !actions.includes(a)
+  );
+
+  return { actions, callbacks: callbacks.filter(isFunction) };
+}
+
+/**
+ * Allows the component to send again, after any kind of response, and sends what is waiting.
+ */
+function finish(component) {
+  component.currentActionQueue = null;
+  component.lastTriggeringElements = component.lastTriggeringElements.filter(
+    (element) => component.getQueuedInput(element.model.name)
+  );
+
+  // Merging a response can also update the parents and children of the component
+  new Set([component, ...Object.values(components)]).forEach((c) =>
+    c.restoreQueuedState()
+  );
+
+  if (component.waitingSends.length > 0) {
+    sendNext(component);
+  }
+}
+
+function sendNext(component) {
+  const { actions, callbacks } = takeNext(component);
 
   // Since methods can change the data "behind the scenes", any queue with a callMethod
   // action forces model elements to always be updated
-  const forceModelUpdate = component.actionQueue.some(
-    (a) => a.type === "callMethod"
-  );
-
-  // Set the current action queue and clear the action queue in case another event happens
-  component.currentActionQueue = component.actionQueue;
-  component.actionQueue = [];
+  const forceModelUpdate = hasMethodCall(actions);
 
   const epoch = Date.now();
   const body = {
     id: component.id,
     data: component.data,
     meta: `${component.checksum}:${component.hash}:${epoch}`,
-    actionQueue: component.currentActionQueue,
+    actionQueue: actions,
   };
 
   const headers = {
@@ -37,6 +104,9 @@ export function send(component, callback) {
     "X-Requested-With": "XMLHttpRequest",
   };
   headers[component.csrfTokenHeaderName] = getCsrfToken(component);
+
+  // Nothing above this can leave the component blocked if it throws
+  component.currentActionQueue = actions;
 
   return fetch(component.syncUrl, {
     method: "POST",
@@ -61,9 +131,6 @@ export function send(component, callback) {
         loadingElement.handleDirty(true);
       });
 
-      component.actionCleanups.forEach((cleanup) => cleanup());
-      component.actionCleanups = [];
-
       // HTTP status code of 304 is `Not Modified`. This null gets caught in the next promise
       // and stops any more processing.
       if (response.status === 304) {
@@ -75,8 +142,7 @@ export function send(component, callback) {
       );
     })
     .then((responseJson) => {
-      component.actionCleanups.forEach((cleanup) => cleanup());
-      component.actionCleanups = [];
+      component.cleanUpActions();
 
       if (!responseJson) {
         return;
@@ -104,9 +170,7 @@ export function send(component, callback) {
       if (responseJson.error) {
         if (responseJson.error === "Checksum does not match") {
           // Reset the models if the checksum doesn't match
-          if (isFunction(callback)) {
-            callback([], true, null);
-          }
+          callbacks.forEach((callback) => callback([], true, null));
         }
 
         throw Error(responseJson.error);
@@ -141,6 +205,9 @@ export function send(component, callback) {
           component.window.location.hash = responseJson.redirect.hash;
         }
       }
+
+      // These elements are about to be replaced, so a delayed loading state would never be reverted
+      component.loadingEls.forEach((element) => element.cancelDelayedLoading());
 
       // Remove any unicorn validation messages before trying to merge with morphdom
       component.modelEls.forEach((element) => {
@@ -334,27 +401,15 @@ export function send(component, callback) {
       // Call any JavaScript functions from the response
       component.callCalls(responseJson.calls);
 
-      const triggeringElements = component.lastTriggeringElements;
-      component.lastTriggeringElements = [];
-
-      // Clear the current action queue
-      component.currentActionQueue = null;
-
-      if (isFunction(callback)) {
-        callback(triggeringElements, forceModelUpdate, null);
-      }
+      callbacks.forEach((callback) =>
+        callback([...component.lastTriggeringElements], forceModelUpdate, null)
+      );
     })
     .catch((err) => {
-      // Make sure to clear the current queues in case of an error
-      component.actionQueue = [];
-      component.currentActionQueue = null;
-      component.lastTriggeringElements = [];
+      // Only the actions in this request failed. The ones that are waiting are still sent.
+      component.cleanUpActions();
 
-      component.actionCleanups.forEach((cleanup) => cleanup());
-      component.actionCleanups = [];
-
-      if (isFunction(callback)) {
-        callback(null, null, err);
-      }
-    });
+      callbacks.forEach((callback) => callback(null, null, err));
+    })
+    .finally(() => finish(component));
 }
