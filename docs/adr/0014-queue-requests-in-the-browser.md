@@ -8,9 +8,11 @@ action in the same way. After an error, actions that were waiting are thrown awa
 
 ## Decision
 - One request in flight per component. Actions that happen meanwhile wait, and are sent in order.
-- Inputs that wait are sent together, but each method call gets its own request. The server only returns the result of the
-  last method in a request, so a redirect from an earlier one would be lost. Returning every result would allow one
-  request for all of them.
+- Inputs that wait are sent together, but each method call gets its own request:
+  - An error only loses the click that caused it. In a shared request the response for all of them would be lost, although
+    the earlier ones may have saved to the database.
+  - The server only returns the result of the last method in a request, so an earlier return value, hash or poll update
+    would be lost. Letting a redirect win does not solve that for the others.
 - Build the payload when it is sent, not when the action happens, so that it has the latest data and checksum.
 - Skip a poll while a request is running.
 - Keep waiting actions after an error, and send them with the data from before it.
