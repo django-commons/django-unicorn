@@ -115,8 +115,12 @@ class UnicornMessageHandler:
                         _is_refresh_called,
                         _is_reset_called,
                         _validate_all_fields,
-                        return_data,
+                        action_return_data,
                     ) = call_method.handle(component_request, component, action.payload)
+
+                    # The result of a later method doesn't matter when the browser leaves the page
+                    if return_data is None or not return_data.leaves_page:
+                        return_data = action_return_data
 
                     is_refresh_called = is_refresh_called | _is_refresh_called
                     is_reset_called = is_reset_called | _is_reset_called
