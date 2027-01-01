@@ -543,3 +543,39 @@ Object.entries({
     t.deepEqual(disabled(), []);
   });
 });
+
+serial("going back ignores the request in flight and what is waiting", async (t) => {
+  const { component, requests, $ } = setup();
+  const [popstate] = component._windowEventListeners.popstate;
+
+  $("a").click();
+  await waitFor(() => requests.length === 1);
+  $("b").click();
+  type($("deferred"), "edited");
+  await wait(20);
+  popstate({
+    state: {
+      unicorn: {
+        [component.id]: { data: { name: "previous" }, checksum: "previous" },
+      },
+    },
+  });
+  await wait(20);
+  t.is(requests.length, 1);
+
+  requests[0].respond(
+    ok(requests[0], 1, { name: "next" }, { redirect: { url: "/next", refresh: true } })
+  );
+  await waitFor(() => requests.length === 2);
+
+  t.deepEqual(component.window.history.urls, []);
+  t.deepEqual(names(requests[1]), ["$refresh"]);
+  t.deepEqual(requests[1].body.data, { name: "previous" });
+  t.true(requests[1].body.meta.startsWith("previous:"));
+
+  // The response of the refresh is not ignored
+  requests[1].respond(ok(requests[1], 2));
+  await waitFor(() => component.checksum === "checksum-2");
+  await waitFor(() => component.currentActionQueue === null);
+  t.is(component.data.name, "previous");
+});

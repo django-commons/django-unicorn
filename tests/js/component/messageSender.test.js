@@ -58,12 +58,15 @@ test("call_method refresh redirect", async (t) => {
 
   t.is(component.actionQueue.length, 1);
 
+  const previousChecksum = component.checksum;
+
   // mock the fetch
   const res = {
     id: "aQzrrRoG",
     dom: "",
+    meta: "new-checksum:new-hash:1",
     data: {
-      name: "World",
+      name: "Universe",
     },
     errors: {},
     redirect: {
@@ -81,11 +84,25 @@ test("call_method refresh redirect", async (t) => {
       t.is(component.window.history.get(), "/test/text-inputs?some=query");
       t.is(component.window.document.title, "new title");
 
-      // The history state should contain the component id and data
-      const state = component.window.history.getState();
-      t.truthy(state.unicorn);
-      t.is(state.unicorn.componentId, component.id);
-      t.deepEqual(state.unicorn.data, component.data);
+      // The previous url has the data from before the response, and the new url the data after it
+      t.deepEqual(component.window.history.replaced, [
+        {
+          unicorn: {
+            [component.id]: {
+              data: { name: "World" },
+              checksum: previousChecksum,
+            },
+          },
+        },
+      ]);
+      t.deepEqual(component.window.history.getState(), {
+        unicorn: {
+          [component.id]: {
+            data: { name: "Universe" },
+            checksum: "new-checksum",
+          },
+        },
+      });
 
       fetchMock.reset();
       resolve();

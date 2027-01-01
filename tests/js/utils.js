@@ -103,10 +103,16 @@ export function getComponent(html, id, name, data) {
     data = { name: "World" };
   }
 
-  const mockHistory = { urls: [], states: [] };
+  const mockHistory = { urls: [], states: [], replaced: [], state: null };
+  // The browser also stores a copy of the state
   mockHistory.pushState = (state, title, url) => {
     mockHistory.urls.push(url);
-    mockHistory.states.push(state);
+    mockHistory.state = JSON.parse(JSON.stringify(state));
+    mockHistory.states.push(mockHistory.state);
+  };
+  mockHistory.replaceState = (state) => {
+    mockHistory.state = JSON.parse(JSON.stringify(state));
+    mockHistory.replaced.push(mockHistory.state);
   };
   mockHistory.get = () => {
     return mockHistory.urls[0];
