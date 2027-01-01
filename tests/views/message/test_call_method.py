@@ -113,6 +113,60 @@ def test_message_call_method_refresh_redirect(client):
     assert redirect.get("title") == "new title"
 
 
+def _post_methods(client, *method_names, component_name="FakeComponent", return_response=False):
+    return post_and_get_response(
+        client,
+        url=f"/message/tests.views.fake_components.{component_name}",
+        data={"method_count": 0} if component_name == "FakeComponent" else {},
+        action_queue=[{"payload": {"name": name}, "type": "callMethod"} for name in method_names],
+        return_response=return_response,
+    )
+
+
+def test_message_redirect_is_kept_when_another_method_is_called(client):
+    body = _post_methods(client, "test_redirect", "test_method")
+
+    assert body["redirect"] == {"url": "/something-here"}
+    assert body["return"]["method"] == "test_redirect"
+
+    # The later method is still called
+    assert body["data"]["method_count"] == 1
+
+
+def test_message_redirect_is_kept_when_later_methods_return_something(client):
+    body = _post_methods(client, "test_redirect", "test_hash_update", "test_refresh_redirect", "test_poll_update")
+
+    assert body["redirect"] == {"url": "/something-here"}
+    assert "poll" not in body
+
+
+def test_message_redirect_replaces_earlier_result(client):
+    body = _post_methods(client, "test_hash_update", "test_redirect")
+
+    assert body["redirect"] == {"url": "/something-here"}
+
+
+def test_message_updates_that_stay_on_the_page_do_not_replace_later_result(client):
+    for method_name in ("test_hash_update", "test_refresh_redirect"):
+        body = _post_methods(client, method_name, "test_return_value")
+
+        assert "redirect" not in body
+        assert body["return"]["value"] == "booya"
+
+
+def test_message_redirect_keeps_messages_for_the_next_page(client):
+    response = _post_methods(
+        client,
+        "test_redirect_with_message",
+        "test_message",
+        component_name="FakeComponentWithMessage",
+        return_response=True,
+    )
+
+    assert "test success" not in response.json()["dom"]
+    assert len(response.wsgi_request._messages._queued_messages) == 2
+
+
 def test_message_call_method_hash_update(client):
     body = _post_to_component(client, method_name="test_hash_update")
 

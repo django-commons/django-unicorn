@@ -155,6 +155,14 @@ class Return:
             if self.redirect:
                 self._value = self.redirect
 
+    @property
+    def leaves_page(self) -> bool:
+        """
+        Whether the browser goes to another page. Hash and location updates stay on the same one.
+        """
+
+        return "url" in self.redirect and not self.redirect.get("refresh")
+
     def get_data(self):
         try:
             serialized_value = loads(dumps(self.value))
