@@ -1,6 +1,6 @@
 # 0014. Send one request at a time per component, from the browser
 
-Status: Prototype · 2026-12-30 · relates to [0013](0013-no-request-queue-on-the-server.md), [#111](https://github.com/django-commons/django-unicorn/issues/111)
+Status: Prototype · 2026-12-30 · [#862](https://github.com/django-commons/django-unicorn/pull/862) · relates to [0013](0013-no-request-queue-on-the-server.md), [#111](https://github.com/django-commons/django-unicorn/issues/111)
 
 ## Context
 Three quick clicks on a counter send three requests at once, all with `count: 0`, so it ends at 1. A poll can overlap an
